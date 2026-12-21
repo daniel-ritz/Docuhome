@@ -18,6 +18,11 @@ create table if not exists public.settings (
   updated_at timestamptz not null default now()
 );
 
+-- Let signed-in users reach the tables (Row Level Security below still limits them to their own rows).
+-- Needed when "Grant API access to new tables automatically" was off when the project was created.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.items, public.settings to authenticated;
+
 alter table public.items    enable row level security;
 alter table public.settings enable row level security;
 
