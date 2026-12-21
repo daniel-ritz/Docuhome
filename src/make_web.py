@@ -106,13 +106,12 @@ rep('סריקת ה-AI זמינה רק כשהאתר פתוח דרך claude.ai. א
 # ---- settings: password change instead of PIN
 i=s.index(' const sec2=`<form id="pinForm"');j=s.index('\n',i)
 s=s[:i]+''' const sec2=`<form id="pwForm" class="flex flex-col gap-4"><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><label class="flex flex-col gap-1.5"><span class="${LBL}">סיסמה חדשה (לפחות 8 תווים)</span><input name="p1" type="password" autocomplete="new-password" class="${INP}"></label><label class="flex flex-col gap-1.5"><span class="${LBL}">שוב, לאימות</span><input name="p2" type="password" autocomplete="new-password" class="${INP}"></label></div><p id="pinErr" class="font-label text-label-md text-light-error"></p><div><button class="${BTN1}"><span class="font-label text-label-lg">עדכון סיסמה</span></button></div></form>`;'''+s[j:]
-rep('sec("lock","קוד כניסה אישי","",sec2)','sec("lock","סיסמה","",sec2)+sec("face","כניסה עם זיהוי פנים",settings.faceOnly?"זיהוי פנים פעיל: הכניסה לחשבון אפשרית רק בסריקת QR בטלפון ואישור בזיהוי פנים.":"מגדירים פעם אחת, ומאז נכנסים לחשבון רק בסריקת QR בטלפון ואישור בזיהוי פנים, בלי סיסמה.",settings.faceOnly?`<div class="flex flex-wrap items-center gap-3"><span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container">${ic("verified_user",15)}<span class="font-label text-label-md">מוגן בזיהוי פנים</span></span><button type="button" data-act="addpasskey" class="${BTN2}">${ic("add",18)}<span class="font-label text-label-lg">הוספת טלפון נוסף</span></button><button type="button" data-act="faceoff" class="${BTN2}"><span class="font-label text-label-lg">לאפשר שוב כניסה עם סיסמה</span></button></div>`:`<ol class="list-decimal pr-5 flex flex-col gap-1 font-body text-body-md text-light-on-surface-variant"><li>לוחצים על הכפתור למטה.</li><li>בחלון שנפתח בוחרים <strong>טלפון או טאבלט</strong> (iPhone, iPad או Android).</li><li>סורקים את ה-QR במצלמה של הטלפון ומאשרים בזיהוי פנים. הטלפון שומר את המפתח.</li></ol><div><button type="button" data-act="addpasskey" class="${BTN1}">${ic("add",20)}<span class="font-label text-label-lg">הגדרת זיהוי פנים</span></button></div>`)')
+rep('sec("lock","קוד כניסה אישי","",sec2)','sec("lock","סיסמה","",sec2)+sec("face","כניסה עם זיהוי פנים",settings.faceOnly?"זיהוי פנים פעיל: אפשר להיכנס בסריקת QR בטלפון, וגם עם מייל וסיסמה כרגיל.":"מגדירים פעם אחת, ומאז אפשר להיכנס גם בסריקת QR בטלפון ואישור בזיהוי פנים, בלי להקליד סיסמה.",settings.faceOnly?`<div class="flex flex-wrap items-center gap-3"><span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container">${ic("verified_user",15)}<span class="font-label text-label-md">זיהוי פנים פעיל</span></span><button type="button" data-act="addpasskey" class="${BTN2}">${ic("add",18)}<span class="font-label text-label-lg">הוספת טלפון נוסף</span></button></div>`:`<ol class="list-decimal pr-5 flex flex-col gap-1 font-body text-body-md text-light-on-surface-variant"><li>לוחצים על הכפתור למטה.</li><li>בחלון שנפתח בוחרים <strong>טלפון או טאבלט</strong> (iPhone, iPad או Android).</li><li>סורקים את ה-QR במצלמה של הטלפון ומאשרים בזיהוי פנים. הטלפון שומר את המפתח.</li></ol><div><button type="button" data-act="addpasskey" class="${BTN1}">${ic("add",20)}<span class="font-label text-label-lg">הגדרת זיהוי פנים</span></button></div>`)')
 rep('const p=settings.profile||{};const nm=p.name||meName||"";','const p={email:me&&me.email,...(settings.profile||{})};const nm=p.name||meName||"";')
 i=s.index(' else if(f.id==="pinForm")');j=s.index('\n',i)
 s=s[:i]+''' else if(f.id==="pwForm"){e.preventDefault();const a=f.p1.value,b=f.p2.value;if(a.length<8){$("#pinErr").textContent="הסיסמה צריכה להיות לפחות 8 תווים";return}if(a!==b){$("#pinErr").textContent="הסיסמאות לא זהות";return}const{error}=await SB.auth.updateUser({password:a});if(error){$("#pinErr").textContent=authErr(error)}else{f.reset();$("#pinErr").textContent="";toast("הסיסמה עודכנה")}}'''+s[j:]
 rep(''' else if(a==="rmdoc"){const n=+t.dataset.n;$("#dlg").close();await patchItem(c=>{c.files.splice(n,1)});toast("המסמך הוסר")}''',''' else if(a==="rmdoc"){const n=+t.dataset.n;$("#dlg").close();const f=curItem().files[n];await patchItem(c=>{c.files.splice(n,1)});if(f&&f.path)SB.storage.from("docs").remove([f.path]).catch(()=>{});toast("המסמך הוסר")}''')
 rep(''' else if(a==="pinoff")''',''' else if(a==="addpasskey"){setupFace()}
- else if(a==="faceoff"){settings.faceOnly=false;try{await saveSettings();toast("אפשר שוב להיכנס גם עם אימייל וסיסמה")}catch(x){toast("השמירה נכשלה")}}
  else if(a==="pinoff")''')
 rep(''' if(a==="logout"){$("#app").hidden=true;$("#gate").hidden=false;$("#pinIn").value="";updateGate();window.scrollTo(0,0)}''',''' if(a==="logout"){await SB.auth.signOut();showGate()}''')
 rep('$("#uMail").textContent=p.email||(uid?"מחובר דרך Claude":"שמירה בדפדפן")','$("#uMail").textContent=(me&&me.email)||p.email||""')
@@ -145,16 +144,12 @@ async function startSession(session){
  try{await loadAll()}catch(e){gMsg("לא הצלחתי לטעון את הנתונים: "+(e.message||""));$("#enterBtn").disabled=false;return}
  if(meName&&!(settings.profile&&settings.profile.name)){settings.profile={...(settings.profile||{}),name:meName,email:me.email};saveSettings().catch(()=>{})}
  $("#enterBtn").disabled=false;gMsg("");
- if(settings.faceOnly&&loginVia==="password"){
-  await SB.auth.signOut({scope:"local"});started=null;
-  gMsg("החשבון הזה מוגן בזיהוי פנים. לחצו על \"כניסה עם זיהוי פנים בטלפון\". אם איבדתם את הטלפון, לחצו על \"שכחתי סיסמה\".");return;
- }
  $("#gate").hidden=true;$("#app").hidden=false;setRoute();
  if(loginVia==="password"&&!settings.faceOnly&&!(settings.faceLater>Date.now())&&window.PublicKeyCredential)setTimeout(offerFace,700);
  loginVia=null;
 }
 function offerFace(){
- dialog("רוצים להיכנס מעכשיו עם זיהוי פנים?",`<p class="font-body text-body-lg">במקום סיסמה: בכל כניסה יופיע במחשב קוד QR, סורקים אותו בטלפון ומאשרים בזיהוי פנים.</p><ol class="list-decimal pr-5 flex flex-col gap-1 font-body text-body-md text-light-on-surface-variant"><li>לוחצים "כן, בואו נגדיר".</li><li>בחלון שנפתח בוחרים <strong>טלפון או טאבלט</strong>.</li><li>סורקים את ה-QR בטלפון ומאשרים בזיהוי פנים.</li></ol><p class="font-body text-label-md text-light-on-surface-variant">אחרי ההגדרה, הכניסה לחשבון תהיה רק בסריקה.</p>`,"כן, בואו נגדיר",()=>setupFace());
+ dialog("רוצים להיכנס מעכשיו עם זיהוי פנים?",`<p class="font-body text-body-lg">במקום סיסמה: בכל כניסה יופיע במחשב קוד QR, סורקים אותו בטלפון ומאשרים בזיהוי פנים.</p><ol class="list-decimal pr-5 flex flex-col gap-1 font-body text-body-md text-light-on-surface-variant"><li>לוחצים "כן, בואו נגדיר".</li><li>בחלון שנפתח בוחרים <strong>טלפון או טאבלט</strong>.</li><li>סורקים את ה-QR בטלפון ומאשרים בזיהוי פנים.</li></ol><p class="font-body text-label-md text-light-on-surface-variant">הסיסמה ממשיכה לעבוד, זו פשוט עוד דרך מהירה להיכנס.</p>`,"כן, בואו נגדיר",()=>setupFace());
  $("#dlg").addEventListener("close",()=>{if($("#dlg").returnValue!=="ok"){settings.faceLater=Date.now()+3*864e5;saveSettings().catch(()=>{})}},{once:true});
 }
 async function setupFace(){
@@ -164,7 +159,7 @@ async function setupFace(){
  if(error){toast(pkErr(error));return}
  settings.faceOnly=true;delete settings.faceLater;
  try{await saveSettings()}catch(e){}
- dialog("זיהוי הפנים הוגדר ✓",`<p class="font-body text-body-lg">מעכשיו נכנסים לחשבון רק עם <strong>כניסה עם זיהוי פנים בטלפון</strong>.</p><p class="font-body text-body-md text-light-on-surface-variant">איבדתם את הטלפון? במסך הכניסה לוחצים "שכחתי סיסמה" ומקבלים קישור למייל.</p>`,"");
+ dialog("זיהוי הפנים הוגדר ✓",`<p class="font-body text-body-lg">מעכשיו אפשר להיכנס עם <strong>כניסה עם זיהוי פנים בטלפון</strong>.</p><p class="font-body text-body-md text-light-on-surface-variant">הכניסה עם מייל וסיסמה ממשיכה לעבוד כרגיל.</p>`,"");
 }
 $("#swBtn").onclick=()=>setMode(gmode==="login"?"signup":"login");
 $("#quickEnter").onclick=()=>{setMode("login");$("#gEmail").focus()};
