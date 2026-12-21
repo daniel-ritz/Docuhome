@@ -13,7 +13,7 @@ def cut(start,end,new):
     s=s[:i]+new+s[j:]
 
 # ---- head: supabase client + config
-rep('<style>','<script src="supabase.js"></script>\n<script src="config.js"></script>\n<style>')
+rep('<style>','<script src="supabase.js"></script>\n<script src="config.js"></script>\n<script src="qrcode.js"></script>\n<style>')
 
 # ---- login card: real email/password (as in the Stitch design)
 INP='w-full px-3.5 py-2.5 rounded-md border border-light-outline-variant bg-light-surface text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary text-body-md'
@@ -22,11 +22,18 @@ card=f'''<section class="bg-light-surface border border-light-outline-variant ro
             <h2 class="font-headline text-headline-md text-light-on-surface" id="gTitle">כניסה לחשבון</h2>
             <p class="font-body text-body-md text-light-on-surface-variant" id="gSub">התחברו כדי לצפות במסמכים ובאחריות של הבית</p>
           </div>
-          <button type="button" id="faceBtn" class="w-full inline-flex items-center justify-center gap-3 px-5 py-3 rounded-md bg-light-primary-soft text-light-on-primary-soft hover:bg-light-secondary-container transition-colors duration-state-change">
+          <div id="qrBox" class="hidden lg:flex items-center gap-5 p-4 rounded-lg bg-light-primary-soft">
+            <div id="qrImg" class="shrink-0 w-[148px] h-[148px] rounded-md bg-white p-1.5 grid place-items-center text-light-outline"><span class="material-symbols-outlined text-[32px] animate-pulse" aria-hidden="true">qr_code_2</span></div>
+            <div class="flex flex-col gap-1.5">
+              <p class="font-label text-label-lg text-light-on-primary-soft">כניסה מהירה עם הטלפון</p>
+              <ol class="list-decimal pr-4 flex flex-col gap-0.5 font-body text-label-md text-light-on-surface-variant"><li>פותחים את המצלמה בטלפון</li><li>סורקים את הקוד</li><li>מאשרים בזיהוי פנים</li></ol>
+              <p id="qrState" class="font-body text-label-sm text-light-on-surface-variant" aria-live="polite"></p>
+            </div>
+          </div>
+          <button type="button" id="faceBtn" class="lg:hidden w-full inline-flex items-center justify-center gap-3 px-5 py-3 rounded-md bg-light-primary-soft text-light-on-primary-soft hover:bg-light-secondary-container transition-colors duration-state-change">
             <span class="material-symbols-outlined text-[22px]" aria-hidden="true">qr_code_scanner</span>
-            <span class="font-label text-label-lg">כניסה עם זיהוי פנים בטלפון</span>
+            <span class="font-label text-label-lg">כניסה עם זיהוי פנים</span>
           </button>
-          <p class="font-body text-label-sm text-light-on-surface-variant text-center -mt-3">יופיע קוד QR: סורקים אותו בטלפון ומאשרים בזיהוי פנים</p>
           <button type="button" id="googleBtn" class="w-full inline-flex items-center justify-center gap-3 px-5 py-3 rounded-md border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
             <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
             <span class="font-label text-label-lg">המשך עם Google</span>
@@ -119,6 +126,63 @@ rep('$("#uMail").textContent=p.email||(uid?"מחובר דרך Claude":"שמיר�
 # ---- login gate + start
 cut('/* ---------- login gate ---------- */','</script>',r'''/* ---------- login (Supabase Auth) ---------- */
 let gmode="login",loginVia=/[?&]code=/.test(location.search)?"link":null;
+/* ---------- QR login (like WhatsApp Web): the computer shows a QR, the phone approves with Face ID ---------- */
+const QR_IN=(location.hash.match(/^#qr=([A-Za-z0-9_-]{20,})$/)||[])[1]||null;
+if(QR_IN)history.replaceState(null,"",location.pathname);
+const rnd=()=>{const b=crypto.getRandomValues(new Uint8Array(24));return btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+let qrCode=null,qrPoll=null,qrTimer=null,qrMade=0,qrBusy=false;
+const wide=()=>matchMedia("(min-width:1024px)").matches;
+async function qrNew(){
+ if(QR_IN||!wide()||$("#gate").hidden)return;
+ const code=rnd(),poll=rnd();
+ const{error}=await SB.rpc("qr_start",{p_code:code,p_poll:poll});
+ if(error){$("#qrImg").innerHTML='<span class="material-symbols-outlined text-[32px]" aria-hidden="true">qr_code_2</span>';$("#qrState").textContent="הכניסה עם QR עוד לא הופעלה במסד הנתונים";qrCode=null;return}
+ qrCode=code;qrPoll=poll;qrMade=Date.now();
+ const q=qrcode(0,"M");q.addData(location.origin+location.pathname+"#qr="+code);q.make();
+ $("#qrImg").innerHTML=q.createSvgTag({cellSize:4,margin:1,scalable:true});
+ $("#qrImg svg").setAttribute("aria-label","קוד QR לכניסה עם הטלפון");
+ $("#qrState").textContent="";
+}
+async function qrTick(){
+ if(QR_IN||$("#gate").hidden||document.hidden||!wide()||qrBusy)return;
+ if(!qrCode||Date.now()-qrMade>150000){qrBusy=true;try{await qrNew()}finally{qrBusy=false}return}
+ const{data}=await SB.rpc("qr_take",{p_code:qrCode,p_poll:qrPoll});
+ if(data){qrCode=null;$("#qrState").textContent="אושר בטלפון, נכנסים…";loginVia="qr";
+  const{error}=await SB.auth.refreshSession({refresh_token:data});
+  if(error){gMsg("הכניסה מהטלפון נכשלה. נסו לסרוק שוב");$("#qrState").textContent=""}}
+}
+function qrStart(){if(!qrTimer)qrTimer=setInterval(qrTick,2000);qrTick()}
+/* phone side: opened from the QR */
+function qrPhone(code){
+ $("#gate").hidden=true;$("#app").hidden=true;
+ document.body.insertAdjacentHTML("afterbegin",`<div id="qrApprove" class="min-h-screen bg-light-background text-light-on-background flex items-center justify-center p-5"><section class="w-full max-w-sm bg-light-surface border border-light-outline-variant rounded-xl p-6 flex flex-col gap-5 text-center">
+  <span class="material-symbols-outlined text-[48px] text-light-primary mx-auto" aria-hidden="true">computer</span>
+  <div class="flex flex-col gap-1"><h1 class="font-headline text-headline-md text-light-on-surface">כניסה ל-DocuHome במחשב</h1><p class="font-body text-body-md text-light-on-surface-variant">מאשרים כאן, והמחשב נכנס לחשבון שלכם</p></div>
+  <button type="button" id="qaFace" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-light-primary text-light-on-primary"><span class="material-symbols-outlined text-[22px]" aria-hidden="true">face</span><span class="font-label text-label-lg">אישור עם זיהוי פנים</span></button>
+  <details class="text-right"><summary class="font-label text-label-md text-light-primary cursor-pointer text-center">עוד לא הגדרתם זיהוי פנים? אישור עם אימייל וסיסמה</summary>
+   <form id="qaForm" class="flex flex-col gap-3 mt-3"><input id="qaEmail" type="email" autocomplete="email" placeholder="אימייל" class="w-full px-3.5 py-2.5 rounded-md border border-light-outline-variant bg-light-surface text-body-md"><input id="qaPass" type="password" autocomplete="current-password" placeholder="סיסמה" class="w-full px-3.5 py-2.5 rounded-md border border-light-outline-variant bg-light-surface text-body-md"><button type="submit" class="w-full px-5 py-3 rounded-md border border-light-outline-variant font-label text-label-lg text-light-on-surface">אישור</button></form></details>
+  <p id="qaMsg" role="alert" class="font-label text-label-md text-light-error min-h-[16px]"></p>
+ </section></div>`);
+ const C=window.supabase.createClient(window.DOCUHOME_CONFIG.url,window.DOCUHOME_CONFIG.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:"dh-qr",experimental:{passkey:true}}});
+ const msg=(t,ok)=>{const e=$("#qaMsg");e.textContent=t;e.classList.toggle("text-light-error",!ok);e.classList.toggle("text-light-primary",!!ok)};
+ async function approve(session,viaPw){
+  const{data,error}=await C.rpc("qr_approve",{p_code:code,p_refresh:session.refresh_token});
+  if(error||!data){msg("הקוד פג תוקף. רעננו את דף הכניסה במחשב וסרקו שוב");return}
+  const box=$("#qrApprove section");
+  box.innerHTML=`<span class="material-symbols-outlined text-[56px] text-light-primary mx-auto" aria-hidden="true">check_circle</span><h1 class="font-headline text-headline-md text-light-on-surface">המחשב נכנס לחשבון ✓</h1><p class="font-body text-body-md text-light-on-surface-variant">אפשר לסגור את הדף הזה.</p>`+(viaPw&&window.PublicKeyCredential?`<button type="button" id="qaReg" class="w-full px-5 py-3 rounded-md bg-light-primary-soft text-light-on-primary-soft font-label text-label-lg">להגדיר זיהוי פנים בטלפון הזה לפעם הבאה</button><p id="qaMsg" class="font-label text-label-md min-h-[16px]"></p>`:"");
+  const rb=$("#qaReg");if(rb)rb.onclick=async()=>{const{error}=await C.auth.registerPasskey();if(error){msg(pkErr(error));return}rb.remove();msg("זיהוי פנים הוגדר. בפעם הבאה רק סורקים ומאשרים",true)};
+ }
+ $("#qaFace").onclick=async()=>{
+  if(!window.PublicKeyCredential){msg("הדפדפן בטלפון לא תומך בזיהוי פנים. אשרו עם אימייל וסיסמה");return}
+  msg("");const{data,error}=await C.auth.signInWithPasskey();
+  if(error||!data||!data.session){msg(error?pkErr(error):"האישור נכשל. נסו שוב");return}
+  approve(data.session,false);
+ };
+ $("#qaForm").addEventListener("submit",async e=>{e.preventDefault();
+  const{data,error}=await C.auth.signInWithPassword({email:$("#qaEmail").value.trim(),password:$("#qaPass").value});
+  if(error){msg(authErr(error));return}approve(data.session,true);
+ });
+}
 function authErr(e){const m=String(e&&e.message||"");
  if(/Invalid login credentials/i.test(m))return"האימייל או הסיסמה לא נכונים";
  if(/Email not confirmed/i.test(m))return"צריך לאשר את כתובת האימייל. בדקו את תיבת הדואר (גם בספאם)";
@@ -137,7 +201,7 @@ function setMode(m){gmode=m;const su=m==="signup";
  $("#gErr").textContent="";$("#gErr").classList.replace("text-light-primary","text-light-error");}
 function gMsg(t,ok){const e=$("#gErr");e.textContent=t;e.classList.toggle("text-light-primary",!!ok);e.classList.toggle("text-light-error",!ok)}
 function updateGate(){}
-function showGate(){items=[];settings={};uid=null;me=null;urls={};$("#app").hidden=true;$("#gate").hidden=false;$("#gPass").value="";window.scrollTo(0,0)}
+function showGate(){if(QR_IN)return;items=[];settings={};uid=null;me=null;urls={};$("#app").hidden=true;$("#gate").hidden=false;$("#gPass").value="";window.scrollTo(0,0);qrCode=null;qrStart()}
 async function startSession(session){
  me=session.user;uid=me.id;meName=(me.user_metadata&&me.user_metadata.full_name)||"";
  $("#enterBtn").disabled=true;gMsg("טוען את המסמכים שלך…",true);
@@ -195,7 +259,9 @@ $("#loginForm").addEventListener("submit",async e=>{
  }
 });
 let started=null;
+if(QR_IN)qrPhone(QR_IN);else qrStart();
 SB.auth.onAuthStateChange((ev,session)=>{
+ if(QR_IN)return;
  // always start at the login screen: a session left from an earlier visit is closed on this device
  if(ev==="INITIAL_SESSION"&&session&&!/[?&]code=/.test(location.search)){setTimeout(()=>SB.auth.signOut({scope:"local"}),0);return}
  if(ev==="PASSWORD_RECOVERY"){setTimeout(()=>dialog("בחירת סיסמה חדשה",`<label class="flex flex-col gap-1.5"><span class="${LBL}">סיסמה חדשה (לפחות 8 תווים)</span><input name="np" type="password" autocomplete="new-password" class="${INP}"></label>`,"שמירה",async d=>{const v=d.querySelector("[name=np]").value;if(v.length<8){toast("לפחות 8 תווים");return}const{error}=await SB.auth.updateUser({password:v});toast(error?authErr(error):"הסיסמה עודכנה")}),0)}
