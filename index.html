@@ -345,7 +345,7 @@ function vSettings(){
  const t=lastSync?String(lastSync.getHours()).padStart(2,"0")+":"+String(lastSync.getMinutes()).padStart(2,"0"):null;
  const bk=`<p class="font-body text-body-md text-light-on-surface-variant -mt-3">${mode==="cloud"?`כל הקבלות ותעודות האחריות מגובות אוטומטית בענן.${t?` סנכרון אחרון: היום ב-${t}.`:""}`:"הנתונים נשמרים כרגע בדפדפן הזה בלבד."}</p>`;
  const plan=`<div class="grid grid-cols-1 md:grid-cols-2 gap-6"><div class="p-6 rounded-xl border border-light-outline-variant bg-light-surface-container-low flex flex-col gap-3"><div class="flex items-center justify-between"><h3 class="font-headline text-headline-sm">מסלול חינמי (Free)</h3><span class="px-3 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-md">המסלול הנוכחי</span></div><div class="font-headline text-headline-lg tabular-nums">₪0 <span class="font-body text-body-md text-light-on-surface-variant">/ לחודש</span></div><ul class="flex flex-col gap-2 font-body text-body-md text-light-on-surface-variant"><li class="flex items-center gap-2">${ic("check",18,"text-light-primary")}<span>עד 15 מוצרים ומסמכים שמורים</span></li><li class="flex items-center gap-2">${ic("check",18,"text-light-primary")}<span>תזכורות לפני פקיעת אחריות</span></li></ul></div><div class="p-6 rounded-xl border-2 border-light-primary bg-light-surface flex flex-col justify-between gap-5"><div class="flex flex-col gap-3"><div class="flex items-center justify-between"><h3 class="font-headline text-headline-sm">מסלול פרימיום (Premium)</h3><span class="px-3 py-1 rounded-full bg-light-primary-soft text-light-on-primary-soft font-label text-label-md">מומלץ למשפחות</span></div><div class="font-headline text-headline-lg text-light-primary tabular-nums">₪15 <span class="font-body text-body-md text-light-on-surface-variant">/ לחודש</span></div><ul class="flex flex-col gap-2 font-body text-body-md text-light-on-surface-variant"><li class="flex items-center gap-2">${ic("check",18,"text-light-primary")}<span>מוצרים, קבלות ופוליסות ללא הגבלה</span></li><li class="flex items-center gap-2">${ic("check",18,"text-light-primary")}<span>סריקת קבלות AI אוטומטית ללא הגבלה</span></li><li class="flex items-center gap-2">${ic("check",18,"text-light-primary")}<span>שיתוף משפחתי עד 5 בני בית + גיבוי ענן</span></li></ul></div><button type="button" data-act="upgrade" class="w-full py-2.5 rounded-md bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors duration-state-change">שדרוג למסלול פרימיום</button></div></div>`;
- return `<div class="max-w-4xl flex flex-col gap-6">`+H1("הגדרות חשבון","ניהול פרופיל אישי, אבטחה, שיתוף עם בני הבית, גיבוי מסמכים ומסלול מנוי.")+sec("person","פרופיל אישי","",prof)+sec("lock","סיסמה","",sec2)+sec("face","כניסה עם זיהוי פנים","מוסיפים פעם אחת, ומאז נכנסים מהמחשב בסריקת QR בטלפון ואישור בזיהוי פנים, בלי סיסמה.",`<ol class="list-decimal pr-5 flex flex-col gap-1 font-body text-body-md text-light-on-surface-variant"><li>לוחצים על הכפתור למטה.</li><li>בחלון שנפתח בוחרים <strong>טלפון או טאבלט</strong> (iPhone, iPad או Android).</li><li>סורקים את ה-QR במצלמה של הטלפון ומאשרים בזיהוי פנים. הטלפון שומר את המפתח.</li></ol><div><button type="button" data-act="addpasskey" class="${BTN1}">${ic("add",20)}<span class="font-label text-label-lg">הוספת זיהוי פנים</span></button></div>`)+sec("family_restroom","שיתוף משפחתי","הזמינו בני משפחה לצפות, להוסיף ולנהל את מסמכי הבית המשותפים.",fam)+sec("cloud_done","גיבוי אוטומטי לענן","",bk,`<button type="button" data-act="backup" class="${BTN2}">${ic("backup",18,"text-light-primary")}<span class="font-label text-label-lg">העתקת גיבוי עכשיו</span></button>`)+sec("workspace_premium","מסלול ומנוי","",plan)+`</div>`;
+ return `<div class="max-w-4xl flex flex-col gap-6">`+H1("הגדרות חשבון","ניהול פרופיל אישי, אבטחה, שיתוף עם בני הבית, גיבוי מסמכים ומסלול מנוי.")+sec("person","פרופיל אישי","",prof)+sec("lock","סיסמה","",sec2)+sec("face","כניסה עם זיהוי פנים",settings.faceOnly?"זיהוי פנים פעיל: הכניסה לחשבון אפשרית רק בסריקת QR בטלפון ואישור בזיהוי פנים.":"מגדירים פעם אחת, ומאז נכנסים לחשבון רק בסריקת QR בטלפון ואישור בזיהוי פנים, בלי סיסמה.",settings.faceOnly?`<div class="flex flex-wrap items-center gap-3"><span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container">${ic("verified_user",15)}<span class="font-label text-label-md">מוגן בזיהוי פנים</span></span><button type="button" data-act="addpasskey" class="${BTN2}">${ic("add",18)}<span class="font-label text-label-lg">הוספת טלפון נוסף</span></button><button type="button" data-act="faceoff" class="${BTN2}"><span class="font-label text-label-lg">לאפשר שוב כניסה עם סיסמה</span></button></div>`:`<ol class="list-decimal pr-5 flex flex-col gap-1 font-body text-body-md text-light-on-surface-variant"><li>לוחצים על הכפתור למטה.</li><li>בחלון שנפתח בוחרים <strong>טלפון או טאבלט</strong> (iPhone, iPad או Android).</li><li>סורקים את ה-QR במצלמה של הטלפון ומאשרים בזיהוי פנים. הטלפון שומר את המפתח.</li></ol><div><button type="button" data-act="addpasskey" class="${BTN1}">${ic("add",20)}<span class="font-label text-label-lg">הגדרת זיהוי פנים</span></button></div>`)+sec("family_restroom","שיתוף משפחתי","הזמינו בני משפחה לצפות, להוסיף ולנהל את מסמכי הבית המשותפים.",fam)+sec("cloud_done","גיבוי אוטומטי לענן","",bk,`<button type="button" data-act="backup" class="${BTN2}">${ic("backup",18,"text-light-primary")}<span class="font-label text-label-lg">העתקת גיבוי עכשיו</span></button>`)+sec("workspace_premium","מסלול ומנוי","",plan)+`</div>`;
 }
 
 /* ---------- router ---------- */
@@ -537,7 +537,8 @@ document.addEventListener("click",async e=>{
  else if(a==="addrepair"){dialog("תיעוד תיקון חדש",`<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${dfld("date","תאריך","date")}${dfld("cost","עלות (₪)","number")}</div>${dfld("desc","מה תוקן")}${dfld("who","מי תיקן")}`,"שמירה",async d=>{const f=d.querySelector("form");const r={date:f.date.value,cost:f.cost.value,desc:f.desc.value.trim(),who:f.who.value.trim()};if(!r.desc&&!r.who)return;await patchItem(c=>{(c.repairs=c.repairs||[]).push(r)});tab="rep";render(true);toast("התיקון נשמר")});const f=$("#dlg form");f.date.value=ymd(today())}
  else if(a==="addcontact"){dialog("הוספת טכנאי או שירות",`<label class="flex flex-col gap-1.5"><span class="${LBL}">סוג</span><select name="role" class="${INP}"><option>טכנאי</option><option>שירות יבואן רשמי</option><option>ספק / חנות</option><option>ביטוח</option></select></label>${dfld("name","שם")}${dfld("phone","טלפון","tel")}${dfld("detail","הערה (שעות פעילות, תחום)")}`,"שמירה",async d=>{const f=d.querySelector("form");const k={role:f.role.value,name:f.name.value.trim(),phone:f.phone.value.trim(),detail:f.detail.value.trim()};if(!k.name&&!k.phone)return;await patchItem(c=>{(c.contacts=c.contacts||[]).push(k)});render(true);toast("איש הקשר נשמר")})}
  else if(a==="rmcontact"){const n=+t.dataset.n;await patchItem(c=>{c.contacts.splice(n,1)})}
- else if(a==="addpasskey"){if(!window.PublicKeyCredential){toast("הדפדפן הזה לא תומך בזיהוי פנים");return}const{error}=await SB.auth.registerPasskey();if(error)toast(pkErr(error));else toast("זיהוי הפנים נוסף! מעכשיו אפשר להיכנס איתו")}
+ else if(a==="addpasskey"){setupFace()}
+ else if(a==="faceoff"){settings.faceOnly=false;try{await saveSettings();toast("אפשר שוב להיכנס גם עם אימייל וסיסמה")}catch(x){toast("השמירה נכשלה")}}
  else if(a==="pinoff"){delete settings.pin;try{await saveSettings();toast("הקוד בוטל");render(true)}catch(x){toast("לא הצלחתי לבטל")}}
  else if(a==="invite"){toast("שיתוף משפחתי יגיע בגרסה הבאה")}
  else if(a==="upgrade"){toast("זה מסך הדגמה. אין עדיין תשלום אמיתי")}
@@ -545,7 +546,7 @@ document.addEventListener("click",async e=>{
 });
 
 /* ---------- login (Supabase Auth) ---------- */
-let gmode="login";
+let gmode="login",loginVia=/[?&]code=/.test(location.search)?"link":null;
 function authErr(e){const m=String(e&&e.message||"");
  if(/Invalid login credentials/i.test(m))return"האימייל או הסיסמה לא נכונים";
  if(/Email not confirmed/i.test(m))return"צריך לאשר את כתובת האימייל. בדקו את תיבת הדואר (גם בספאם)";
@@ -571,7 +572,26 @@ async function startSession(session){
  try{await loadAll()}catch(e){gMsg("לא הצלחתי לטעון את הנתונים: "+(e.message||""));$("#enterBtn").disabled=false;return}
  if(meName&&!(settings.profile&&settings.profile.name)){settings.profile={...(settings.profile||{}),name:meName,email:me.email};saveSettings().catch(()=>{})}
  $("#enterBtn").disabled=false;gMsg("");
+ if(settings.faceOnly&&loginVia==="password"){
+  await SB.auth.signOut({scope:"local"});started=null;
+  gMsg("החשבון הזה מוגן בזיהוי פנים. לחצו על \"כניסה עם זיהוי פנים בטלפון\". אם איבדתם את הטלפון, לחצו על \"שכחתי סיסמה\".");return;
+ }
  $("#gate").hidden=true;$("#app").hidden=false;setRoute();
+ if(loginVia==="password"&&!settings.faceOnly&&!(settings.faceLater>Date.now())&&window.PublicKeyCredential)setTimeout(offerFace,700);
+ loginVia=null;
+}
+function offerFace(){
+ dialog("רוצים להיכנס מעכשיו עם זיהוי פנים?",`<p class="font-body text-body-lg">במקום סיסמה: בכל כניסה יופיע במחשב קוד QR, סורקים אותו בטלפון ומאשרים בזיהוי פנים.</p><ol class="list-decimal pr-5 flex flex-col gap-1 font-body text-body-md text-light-on-surface-variant"><li>לוחצים "כן, בואו נגדיר".</li><li>בחלון שנפתח בוחרים <strong>טלפון או טאבלט</strong>.</li><li>סורקים את ה-QR בטלפון ומאשרים בזיהוי פנים.</li></ol><p class="font-body text-label-md text-light-on-surface-variant">אחרי ההגדרה, הכניסה לחשבון תהיה רק בסריקה.</p>`,"כן, בואו נגדיר",()=>setupFace());
+ $("#dlg").addEventListener("close",()=>{if($("#dlg").returnValue!=="ok"){settings.faceLater=Date.now()+3*864e5;saveSettings().catch(()=>{})}},{once:true});
+}
+async function setupFace(){
+ if(!window.PublicKeyCredential){toast("הדפדפן הזה לא תומך בזיהוי פנים");return}
+ toast("בחלון שנפתח בחרו בטלפון וסרקו את ה-QR");
+ const{error}=await SB.auth.registerPasskey();
+ if(error){toast(pkErr(error));return}
+ settings.faceOnly=true;delete settings.faceLater;
+ try{await saveSettings()}catch(e){}
+ dialog("זיהוי הפנים הוגדר ✓",`<p class="font-body text-body-lg">מעכשיו נכנסים לחשבון רק עם <strong>כניסה עם זיהוי פנים בטלפון</strong>.</p><p class="font-body text-body-md text-light-on-surface-variant">איבדתם את הטלפון? במסך הכניסה לוחצים "שכחתי סיסמה" ומקבלים קישור למייל.</p>`,"");
 }
 $("#swBtn").onclick=()=>setMode(gmode==="login"?"signup":"login");
 $("#quickEnter").onclick=()=>{setMode("login");$("#gEmail").focus()};
@@ -584,7 +604,7 @@ function pkErr(e){const m=String(e&&e.message||"");
 $("#faceBtn").onclick=async()=>{
  if(!window.PublicKeyCredential){gMsg("הדפדפן הזה לא תומך בכניסה עם זיהוי פנים");return}
  gMsg("בחלון שנפתח בחרו בטלפון, סרקו את ה-QR ואשרו בזיהוי פנים",true);
- const{error}=await SB.auth.signInWithPasskey();
+ loginVia="passkey";const{error}=await SB.auth.signInWithPasskey();
  if(error)gMsg(pkErr(error));
 };
 $("#googleBtn").onclick=()=>gMsg("כניסה עם Google תתווסף בהמשך. בינתיים התחברו עם אימייל וסיסמה.");
@@ -596,13 +616,13 @@ $("#loginForm").addEventListener("submit",async e=>{
  $("#enterBtn").disabled=true;gMsg("");
  if(gmode==="signup"){
   if(pw.length<8){gMsg("הסיסמה צריכה להיות לפחות 8 תווים");$("#enterBtn").disabled=false;return}
-  const{data,error}=await SB.auth.signUp({email:em,password:pw,options:{data:{full_name:$("#gFull").value.trim()},emailRedirectTo:location.origin+location.pathname}});
+  loginVia="password";const{data,error}=await SB.auth.signUp({email:em,password:pw,options:{data:{full_name:$("#gFull").value.trim()},emailRedirectTo:location.origin+location.pathname}});
   $("#enterBtn").disabled=false;
   if(error){gMsg(authErr(error));return}
   if(data.session)return; // onAuthStateChange takes over
   gMsg("כמעט סיימנו! שלחנו לך אימייל אישור. לחצו על הקישור שבו וחזרו לכאן.",true);setMode("login");gMsg("שלחנו לך אימייל אישור. לחצו על הקישור שבו ואז התחברו.",true);
  }else{
-  const{error}=await SB.auth.signInWithPassword({email:em,password:pw});
+  loginVia="password";const{error}=await SB.auth.signInWithPassword({email:em,password:pw});
   $("#enterBtn").disabled=false;if(error)gMsg(authErr(error));
  }
 });
