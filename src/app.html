@@ -358,7 +358,7 @@ function render(force){
  $("#saveBtn")&&($("#saveBtn").disabled=busy>0);
 }
 function syncDraft(){const f=$("#pform");if(!f||!draft)return;for(const el of f.elements)if(el.name&&el.name in draft)draft[el.name]=el.value}
-function redrawForm(){syncDraft();const y=window.scrollY;$("#view").innerHTML=route==="scan"?vScan():vForm();window.scrollTo(0,y);$("#saveBtn")&&($("#saveBtn").disabled=busy>0)}
+function redrawForm(keep){if(!keep)syncDraft();const y=window.scrollY;$("#view").innerHTML=route==="scan"?vScan():vForm();window.scrollTo(0,y);$("#saveBtn")&&($("#saveBtn").disabled=busy>0)}
 
 /* ---------- uploads + AI agent ---------- */
 function shrink(file,max=1600,q=.85){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error("image")),"image/jpeg",q)};img.onerror=()=>rej(new Error("image"));img.src=u})}
@@ -459,7 +459,7 @@ async function handleUpload(where,files){
    draft.ai={state:"done",title:"✨ זיהיתי "+KIND[res.kind],msg:(res.sum?res.sum+" ":"")+(res.n?"מילאתי "+res.n+" שדות. בדקו לפני השמירה.":"לא מצאתי פרטים חדשים למלא.")};
   }catch(e){draft.ai={state:"err",msg:AIERR[e&&e.code]||"הסריקה נכשלה. אפשר למלא את הפרטים ידנית."}}
  }else draft.ai=null;
- busy--;redrawForm();
+ busy--;redrawForm(true); // the form on screen is older than draft (AI just filled it), so don't read it back
 }
 async function saveDraft(){
  syncDraft();

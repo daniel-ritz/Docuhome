@@ -52,7 +52,10 @@ cut('<section class="bg-light-surface border border-light-outline-variant rounde
 
 # ---- files: signed URLs from Supabase Storage
 rep('const fileUrl=f=>f.data||("/_blob/"+encodeURIComponent(f.id));','let urls={};\nconst fileUrl=f=>f.path?(urls[f.path]||""):(f.data||"");')
-rep('const aiOn=()=>!!(sample&&aiLim&&aiLim.images);','const aiOn=()=>false; // AI scan: next step (needs an Edge Function + API key)')
+rep('const aiOn=()=>!!(sample&&aiLim&&aiLim.images);','const aiOn=()=>window.DOCUHOME_CONFIG.ai!==false; // AI scan runs in the Supabase Edge Function "scan" (Gemini)')
+rep('aiLim.images.maxCount||4','3',2)
+rep('const AIERR={','const AIERR={not_setup:"סריקת ה-AI עוד לא הופעלה בשרת. אפשר למלא את הפרטים ידנית.",no_key:"סריקת ה-AI עוד לא הופעלה בשרת (חסר מפתח Gemini). אפשר למלא את הפרטים ידנית.",bad_key:"מפתח ה-Gemini לא תקין. אפשר למלא את הפרטים ידנית.",no_model:"מודל ה-AI לא זמין כרגע. אפשר למלא את הפרטים ידנית.",not_signed_in:"צריך להתחבר מחדש כדי לסרוק.",')
+rep('rate_limited:"יותר מדי בקשות כרגע. נסו שוב בעוד כמה דקות."','rate_limited:"מכסת הסריקות החינמית נגמרה כרגע. מלאו את הפרטים ידנית או נסו שוב מאוחר יותר (המכסה מתחדשת כל יום)."')
 
 # ---- storage layer
 cut('/* ---------- storage ---------- */','/* ---------- nav ---------- */',r'''/* ---------- storage (Supabase) ---------- */
@@ -100,10 +103,27 @@ s=s.replace(old_up,r'''async function upload(fs){
    const{error}=await SB.storage.from("docs").upload(path,blob,{contentType:type,upsert:false});
    if(error)throw error;
    const{data}=await SB.storage.from("docs").createSignedUrl(path,60*60*24);if(data&&data.signedUrl)urls[path]=data.signedUrl;
-   out.push({entry:{path,name:f.name,type,size:blob.size},aiBlob:null});
+   let aiBlob=null;
+   if(aiOn()){try{aiBlob=im?await shrink(f,2000,.85):await pdfToImage(f)}catch(e){}}
+   out.push({entry:{path,name:f.name,type,size:blob.size},aiBlob});
   }catch(e){toast("לא הצלחתי להעלות את "+f.name+(e&&e.message?": "+e.message:""))}
  }
  return out;
+}
+''')
+
+# ---- AI agent: send the images to the "scan" Edge Function
+old_an=s[s.index('async function analyze('):s.index('const AIERR=')]
+s=s.replace(old_an,r'''async function analyze(blobs,known){
+ const images=[];for(const b of blobs){const d=await toData(b);images.push({mime:d.slice(5,d.indexOf(";")),data:d.slice(d.indexOf(",")+1)})}
+ aiCtl=new AbortController();
+ try{
+  const{data,error}=await SB.functions.invoke("scan",{body:{images,known,today:ymd(today())},signal:aiCtl.signal});
+  if(aiCtl.signal.aborted)throw{code:"cancelled"};
+  if(error){let code="";try{code=(await error.context.json()).error||""}catch(e){}
+   const st=error.context&&error.context.status;if(!code&&(st===404||error.name==="FunctionsFetchError"||error.name==="FunctionsRelayError"))code="not_setup";throw{code}}
+  return data&&data.result;
+ }finally{aiCtl=null}
 }
 ''')
 
