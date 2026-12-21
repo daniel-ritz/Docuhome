@@ -1,0 +1,172 @@
+# Builds src/web.html (Supabase version for Vercel) from src/app.html (claude.ai version).
+import re,sys,os
+D=os.path.dirname(os.path.abspath(__file__))
+s=open(D+'/app.html').read()
+def rep(a,b,count=1):
+    global s
+    n=s.count(a)
+    assert n==count, (n,a[:80])
+    s=s.replace(a,b)
+def cut(start,end,new):
+    global s
+    i=s.index(start);j=s.index(end,i)
+    s=s[:i]+new+s[j:]
+
+# ---- head: supabase client + config
+rep('<style>','<script src="supabase.js"></script>\n<script src="config.js"></script>\n<style>')
+
+# ---- login card: real email/password (as in the Stitch design)
+INP='w-full px-3.5 py-2.5 rounded-md border border-light-outline-variant bg-light-surface text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:ring-1 focus:ring-light-primary text-body-md'
+card=f'''<section class="bg-light-surface border border-light-outline-variant rounded-xl p-8 flex flex-col gap-6">
+          <div class="flex flex-col gap-1">
+            <h2 class="font-headline text-headline-md text-light-on-surface" id="gTitle">כניסה לחשבון</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant" id="gSub">התחברו כדי לצפות במסמכים ובאחריות של הבית</p>
+          </div>
+          <button type="button" id="googleBtn" class="w-full inline-flex items-center justify-center gap-3 px-5 py-3 rounded-md border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+            <span class="font-label text-label-lg">המשך עם Google</span>
+          </button>
+          <div class="flex items-center gap-3"><div class="h-px flex-1 bg-light-outline-variant"></div><span class="font-body text-label-sm text-light-outline">או באמצעות אימייל</span><div class="h-px flex-1 bg-light-outline-variant"></div></div>
+          <form id="loginForm" class="flex flex-col gap-4" novalidate>
+            <label id="nameWrap" class="flex flex-col gap-1.5" hidden><span class="font-label text-label-lg text-light-on-surface">שם מלא</span><input id="gFull" type="text" autocomplete="name" placeholder="איך לקרוא לכם?" class="{INP}"></label>
+            <label class="flex flex-col gap-1.5"><span class="font-label text-label-lg text-light-on-surface">כתובת אימייל</span><input id="gEmail" type="email" autocomplete="email" placeholder="name@example.com" class="{INP}"></label>
+            <label class="flex flex-col gap-1.5" id="passWrap"><div class="flex items-center justify-between"><span class="font-label text-label-lg text-light-on-surface">סיסמה</span><button type="button" id="forgotBtn" class="font-label text-label-md text-light-primary hover:underline">שכחתי סיסמה?</button></div><input id="gPass" type="password" autocomplete="current-password" placeholder="הזינו סיסמה" class="{INP}"></label>
+            <p id="gErr" role="alert" class="font-label text-label-md text-light-error min-h-[16px]"></p>
+            <button type="submit" id="enterBtn" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change disabled:opacity-60"><span class="font-label text-label-lg" id="enterTxt">כניסה ל-DocuHome</span></button>
+            <p class="font-body text-body-md text-light-on-surface-variant text-center"><span id="swTxt">אין לכם חשבון?</span> <button type="button" id="swBtn" class="font-label text-label-lg text-light-primary hover:underline">הרשמה</button></p>
+          </form>
+        </section>'''
+cut('<section class="bg-light-surface border border-light-outline-variant rounded-xl p-8 flex flex-col gap-6">','</div>\n      <div class="lg:col-span-7',card+'\n      ')
+
+# ---- files: signed URLs from Supabase Storage
+rep('const fileUrl=f=>f.data||("/_blob/"+encodeURIComponent(f.id));','let urls={};\nconst fileUrl=f=>f.path?(urls[f.path]||""):(f.data||"");')
+rep('const aiOn=()=>!!(sample&&aiLim&&aiLim.images);','const aiOn=()=>false; // AI scan: next step (needs an Edge Function + API key)')
+
+# ---- storage layer
+cut('/* ---------- storage ---------- */','/* ---------- nav ---------- */',r'''/* ---------- storage (Supabase) ---------- */
+const SB=window.supabase.createClient(window.DOCUHOME_CONFIG.url,window.DOCUHOME_CONFIG.key,{auth:{flowType:"pkce",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let me=null;
+function loadLocal(){}
+async function signAll(list){const paths=[...new Set(list.flatMap(i=>(i.files||[]).map(f=>f.path)).filter(p=>p&&!urls[p]))];if(!paths.length)return;const{data}=await SB.storage.from("docs").createSignedUrls(paths,60*60*24);(data||[]).forEach(d=>{if(d.signedUrl&&d.path)urls[d.path]=d.signedUrl})}
+async function loadAll(){
+ const[a,b]=await Promise.all([SB.from("items").select("id,data"),SB.from("settings").select("data").maybeSingle()]);
+ if(a.error)throw a.error;
+ items=(a.data||[]).map(r=>({...r.data,id:r.id}));settings=(b.data&&b.data.data)||{};
+ try{await signAll(items)}catch(e){}
+ lastSync=new Date();
+}
+async function persist(it){
+ it.updated=Date.now();const data=JSON.parse(JSON.stringify(it));delete data.id;
+ const{error}=await SB.from("items").upsert({id:it.id,data,updated_at:new Date().toISOString()});
+ if(error)throw error;
+ const i=items.findIndex(x=>x.id===it.id);if(i>=0)items[i]=it;else items.push(it);
+ lastSync=new Date();try{await signAll([it])}catch(e){}render();
+}
+async function removeItem(id){
+ const it=items.find(x=>x.id===id);
+ const{error}=await SB.from("items").delete().eq("id",id);if(error)throw error;
+ const paths=(it&&it.files||[]).map(f=>f.path).filter(Boolean);if(paths.length)SB.storage.from("docs").remove(paths).catch(()=>{});
+ items=items.filter(x=>x.id!==id);render();
+}
+async function saveSettings(){const{error}=await SB.from("settings").upsert({user_id:uid,data:JSON.parse(JSON.stringify(settings)),updated_at:new Date().toISOString()});if(error)throw error;render()}
+const newId=()=>"i"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+''')
+
+# ---- uploads: compress images (~200KB) and store in the private bucket
+old_up=s[s.index('async function upload(fs){'):s.index('async function analyze(')]
+s=s.replace(old_up,r'''async function upload(fs){
+ const out=[];
+ for(const f of fs){
+  try{
+   const im=f.type.startsWith("image/"),pdf=f.type==="application/pdf";
+   if(!im&&!pdf){toast("אפשר להעלות רק תמונות או PDF");continue}
+   let blob=f,type=f.type;
+   if(im){blob=await shrink(f,1600,.72);if(blob.size>260e3)blob=await shrink(f,1200,.6);type="image/jpeg"}
+   else if(f.size>8e6){toast("קובץ ה-PDF גדול מדי (עד 8MB)");continue}
+   const path=uid+"/"+Date.now().toString(36)+Math.random().toString(36).slice(2,7)+(im?".jpg":".pdf");
+   const{error}=await SB.storage.from("docs").upload(path,blob,{contentType:type,upsert:false});
+   if(error)throw error;
+   const{data}=await SB.storage.from("docs").createSignedUrl(path,60*60*24);if(data&&data.signedUrl)urls[path]=data.signedUrl;
+   out.push({entry:{path,name:f.name,type,size:blob.size},aiBlob:null});
+  }catch(e){toast("לא הצלחתי להעלות את "+f.name+(e&&e.message?": "+e.message:""))}
+ }
+ return out;
+}
+''')
+
+# ---- scan page note
+rep('סריקת ה-AI זמינה רק כשהאתר פתוח דרך claude.ai. אפשר להעלות את הקבלה ולמלא את הפרטים ידנית.','סריקת AI אוטומטית תחובר בשלב הבא. בינתיים העלו את הקבלה ומלאו את הפרטים ידנית, והקבלה תישמר עם המוצר.')
+
+# ---- settings: password change instead of PIN
+i=s.index(' const sec2=`<form id="pinForm"');j=s.index('\n',i)
+s=s[:i]+''' const sec2=`<form id="pwForm" class="flex flex-col gap-4"><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><label class="flex flex-col gap-1.5"><span class="${LBL}">סיסמה חדשה (לפחות 8 תווים)</span><input name="p1" type="password" autocomplete="new-password" class="${INP}"></label><label class="flex flex-col gap-1.5"><span class="${LBL}">שוב, לאימות</span><input name="p2" type="password" autocomplete="new-password" class="${INP}"></label></div><p id="pinErr" class="font-label text-label-md text-light-error"></p><div><button class="${BTN1}"><span class="font-label text-label-lg">עדכון סיסמה</span></button></div></form>`;'''+s[j:]
+rep('sec("lock","קוד כניסה אישי","",sec2)','sec("lock","סיסמה","",sec2)')
+rep('const p=settings.profile||{};const nm=p.name||meName||"";','const p={email:me&&me.email,...(settings.profile||{})};const nm=p.name||meName||"";')
+i=s.index(' else if(f.id==="pinForm")');j=s.index('\n',i)
+s=s[:i]+''' else if(f.id==="pwForm"){e.preventDefault();const a=f.p1.value,b=f.p2.value;if(a.length<8){$("#pinErr").textContent="הסיסמה צריכה להיות לפחות 8 תווים";return}if(a!==b){$("#pinErr").textContent="הסיסמאות לא זהות";return}const{error}=await SB.auth.updateUser({password:a});if(error){$("#pinErr").textContent=authErr(error)}else{f.reset();$("#pinErr").textContent="";toast("הסיסמה עודכנה")}}'''+s[j:]
+rep(''' else if(a==="rmdoc"){const n=+t.dataset.n;$("#dlg").close();await patchItem(c=>{c.files.splice(n,1)});toast("המסמך הוסר")}''',''' else if(a==="rmdoc"){const n=+t.dataset.n;$("#dlg").close();const f=curItem().files[n];await patchItem(c=>{c.files.splice(n,1)});if(f&&f.path)SB.storage.from("docs").remove([f.path]).catch(()=>{});toast("המסמך הוסר")}''')
+rep(''' if(a==="logout"){$("#app").hidden=true;$("#gate").hidden=false;$("#pinIn").value="";updateGate();window.scrollTo(0,0)}''',''' if(a==="logout"){await SB.auth.signOut();showGate()}''')
+rep('$("#uMail").textContent=p.email||(uid?"מחובר דרך Claude":"שמירה בדפדפן")','$("#uMail").textContent=(me&&me.email)||p.email||""')
+
+# ---- login gate + start
+cut('/* ---------- login gate ---------- */','</script>',r'''/* ---------- login (Supabase Auth) ---------- */
+let gmode="login";
+function authErr(e){const m=String(e&&e.message||"");
+ if(/Invalid login credentials/i.test(m))return"האימייל או הסיסמה לא נכונים";
+ if(/Email not confirmed/i.test(m))return"צריך לאשר את כתובת האימייל. בדקו את תיבת הדואר (גם בספאם)";
+ if(/already registered|already been registered/i.test(m))return"כבר יש חשבון עם האימייל הזה. נסו להתחבר";
+ if(/Password should be at least|weak/i.test(m))return"הסיסמה קצרה מדי. לפחות 8 תווים";
+ if(/rate limit|too many/i.test(m))return"יותר מדי ניסיונות. נסו שוב בעוד כמה דקות";
+ if(/valid email|invalid format/i.test(m))return"כתובת האימייל לא תקינה";
+ return m||"משהו השתבש. נסו שוב";}
+function setMode(m){gmode=m;const su=m==="signup";
+ $("#gTitle").textContent=su?"יצירת חשבון":"כניסה לחשבון";
+ $("#gSub").textContent=su?"נרשמים פעם אחת, והמסמכים נשמרים בענן":"התחברו כדי לצפות במסמכים ובאחריות של הבית";
+ $("#nameWrap").hidden=!su;$("#forgotBtn").hidden=su;
+ $("#gPass").autocomplete=su?"new-password":"current-password";$("#gPass").placeholder=su?"לפחות 8 תווים":"הזינו סיסמה";
+ $("#enterTxt").textContent=su?"יצירת חשבון":"כניסה ל-DocuHome";
+ $("#swTxt").textContent=su?"כבר יש לכם חשבון?":"אין לכם חשבון?";$("#swBtn").textContent=su?"כניסה":"הרשמה";
+ $("#gErr").textContent="";$("#gErr").classList.replace("text-light-primary","text-light-error");}
+function gMsg(t,ok){const e=$("#gErr");e.textContent=t;e.classList.toggle("text-light-primary",!!ok);e.classList.toggle("text-light-error",!ok)}
+function updateGate(){}
+function showGate(){items=[];settings={};uid=null;me=null;urls={};$("#app").hidden=true;$("#gate").hidden=false;$("#gPass").value="";window.scrollTo(0,0)}
+async function startSession(session){
+ me=session.user;uid=me.id;meName=(me.user_metadata&&me.user_metadata.full_name)||"";
+ $("#enterBtn").disabled=true;gMsg("טוען את המסמכים שלך…",true);
+ try{await loadAll()}catch(e){gMsg("לא הצלחתי לטעון את הנתונים: "+(e.message||""));$("#enterBtn").disabled=false;return}
+ if(meName&&!(settings.profile&&settings.profile.name)){settings.profile={...(settings.profile||{}),name:meName,email:me.email};saveSettings().catch(()=>{})}
+ $("#enterBtn").disabled=false;gMsg("");
+ $("#gate").hidden=true;$("#app").hidden=false;setRoute();
+}
+$("#swBtn").onclick=()=>setMode(gmode==="login"?"signup":"login");
+$("#quickEnter").onclick=()=>{setMode("login");$("#gEmail").focus()};
+$("#googleBtn").onclick=()=>gMsg("כניסה עם Google תתווסף בהמשך. בינתיים התחברו עם אימייל וסיסמה.");
+$("#forgotBtn").onclick=async()=>{const em=$("#gEmail").value.trim();if(!em){gMsg("כתבו קודם את כתובת האימייל");$("#gEmail").focus();return}
+ const{error}=await SB.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});gMsg(error?authErr(error):"שלחנו לך אימייל עם קישור לאיפוס הסיסמה",!error)};
+$("#loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();const em=$("#gEmail").value.trim(),pw=$("#gPass").value;
+ if(!em||!pw){gMsg("מלאו אימייל וסיסמה");return}
+ $("#enterBtn").disabled=true;gMsg("");
+ if(gmode==="signup"){
+  if(pw.length<8){gMsg("הסיסמה צריכה להיות לפחות 8 תווים");$("#enterBtn").disabled=false;return}
+  const{data,error}=await SB.auth.signUp({email:em,password:pw,options:{data:{full_name:$("#gFull").value.trim()},emailRedirectTo:location.origin+location.pathname}});
+  $("#enterBtn").disabled=false;
+  if(error){gMsg(authErr(error));return}
+  if(data.session)return; // onAuthStateChange takes over
+  gMsg("כמעט סיימנו! שלחנו לך אימייל אישור. לחצו על הקישור שבו וחזרו לכאן.",true);setMode("login");gMsg("שלחנו לך אימייל אישור. לחצו על הקישור שבו ואז התחברו.",true);
+ }else{
+  const{error}=await SB.auth.signInWithPassword({email:em,password:pw});
+  $("#enterBtn").disabled=false;if(error)gMsg(authErr(error));
+ }
+});
+let started=null;
+SB.auth.onAuthStateChange((ev,session)=>{
+ if(ev==="PASSWORD_RECOVERY"){setTimeout(()=>dialog("בחירת סיסמה חדשה",`<label class="flex flex-col gap-1.5"><span class="${LBL}">סיסמה חדשה (לפחות 8 תווים)</span><input name="np" type="password" autocomplete="new-password" class="${INP}"></label>`,"שמירה",async d=>{const v=d.querySelector("[name=np]").value;if(v.length<8){toast("לפחות 8 תווים");return}const{error}=await SB.auth.updateUser({password:v});toast(error?authErr(error):"הסיסמה עודכנה")}),0)}
+ if(session&&session.user&&started!==session.user.id){started=session.user.id;setTimeout(()=>startSession(session),0)}
+ if(ev==="SIGNED_OUT"){started=null;showGate()}
+});
+}
+''')
+open(D+'/web.html','w').write(s)
+print("ok",len(s))
