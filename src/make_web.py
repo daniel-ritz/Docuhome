@@ -148,7 +148,8 @@ cut('/* ---------- login gate ---------- */','</script>',r'''/* ---------- login
 let gmode="login",loginVia=/[?&]code=/.test(location.search)?"link":null;
 /* ---------- QR login (like WhatsApp Web): the computer shows a QR, the phone approves with Face ID ---------- */
 const QR_IN=(location.hash.match(/^#qr=([A-Za-z0-9_-]{20,})$/)||[])[1]||null;
-if(QR_IN)history.replaceState(null,"",location.pathname);
+const CAP_IN=(location.hash.match(/^#cap=([A-Za-z0-9_-]{20,})$/)||[])[1]||null;
+if(QR_IN||CAP_IN)history.replaceState(null,"",location.pathname);
 const rnd=()=>{const b=crypto.getRandomValues(new Uint8Array(24));return btoa(String.fromCharCode(...b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
 let qrCode=null,qrPoll=null,qrTimer=null,qrMade=0,qrBusy=false;
 const wide=()=>matchMedia("(min-width:1024px)").matches;
@@ -172,6 +173,60 @@ async function qrTick(){
   if(error){gMsg("הכניסה מהטלפון נכשלה. נסו לסרוק שוב");$("#qrState").textContent=""}}
 }
 function qrStart(){if(!qrTimer)qrTimer=setInterval(qrTick,2000);qrTick()}
+/* ---------- add a document: from the computer, or take a photo with the phone (QR) ---------- */
+let capDirect=false,capTimer=null;
+document.addEventListener("click",e=>{
+ const lab=e.target.closest&&e.target.closest("label"),inp=lab&&lab.querySelector("input[type=file][data-up]");
+ if(!inp||capDirect||!wide()||!uid)return;
+ e.preventDefault();e.stopPropagation();capChoose(inp);
+},true);
+function capChoose(inp){
+ const opt=(id,icon,t,sub)=>`<button type="button" id="${id}" class="flex-1 flex flex-col items-center gap-3 p-6 rounded-lg border border-light-outline-variant bg-light-surface hover:border-light-primary hover:bg-light-primary-soft transition-colors duration-state-change"><span class="w-14 h-14 rounded-full bg-light-primary-soft text-light-on-primary-soft flex items-center justify-center">${ic(icon,26)}</span><span class="font-title text-title-md text-light-on-surface">${t}</span><span class="font-body text-label-md text-light-on-surface-variant">${sub}</span></button>`;
+ dialog("איך להוסיף את המסמך?",`<div class="flex gap-4 min-w-[480px]">${opt("capPc","upload_file","העלאה מהמחשב","תמונה או PDF ששמורים במחשב")}${opt("capPhone","photo_camera","צילום בטלפון","סורקים קוד, מצלמים, והתמונה עולה לכאן לבד")}</div>`,"");
+ $("#capPc").onclick=()=>{$("#dlg").close();capDirect=true;try{inp.click()}finally{capDirect=false}};
+ $("#capPhone").onclick=()=>capPhoneShow(inp.dataset.up);
+}
+async function capPhoneShow(where){
+ $("#dlg h2").textContent="צילום בטלפון";
+ $("#dlg .p-6").innerHTML=`<div class="flex flex-col items-center gap-4 text-center min-w-[420px]"><div id="capQr" class="w-[200px] h-[200px] grid place-items-center bg-white rounded-md p-2 border border-light-outline-variant text-light-outline">${ic("qr_code_2",32)}</div><ol class="list-decimal pr-5 text-right flex flex-col gap-1 font-body text-body-md text-light-on-surface-variant"><li>סורקים את הקוד עם המצלמה של הטלפון</li><li>מצלמים את המסמך</li><li>התמונה מופיעה כאן לבד וה-AI ממלא את הפרטים</li></ol><p id="capState" class="font-label text-label-md text-light-primary" aria-live="polite">ממתין לתמונה מהטלפון…</p></div>`;
+ const code=rnd(),poll=rnd();
+ const{error}=await SB.rpc("cap_start",{p_code:code,p_poll:poll});
+ if(error){$("#capState").textContent="הצילום מהטלפון עוד לא הופעל במסד הנתונים";$("#capState").classList.replace("text-light-primary","text-light-error");return}
+ const q=qrcode(0,"M");q.addData(location.origin+location.pathname+"#cap="+code);q.make();
+ $("#capQr").innerHTML=q.createSvgTag({cellSize:4,margin:1,scalable:true});
+ const t0=Date.now();clearInterval(capTimer);
+ capTimer=setInterval(async()=>{
+  if(!$("#dlg").open||Date.now()-t0>15*60e3){clearInterval(capTimer);return}
+  const{data}=await SB.rpc("cap_take",{p_code:code,p_poll:poll});
+  if(!data||!data.length)return;
+  clearInterval(capTimer);$("#dlg").close();
+  const files=data.map((p,i)=>{const bin=atob(p.data),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);return new File([u],"צילום-מהטלפון-"+(i+1)+".jpg",{type:p.mime})});
+  toast("התמונה מהטלפון התקבלה");handleUpload(where,where==="scan"?files.slice(0,1):files);
+ },2000);
+}
+/* phone side: camera page opened from the QR */
+function capPhone(code){
+ $("#gate").hidden=true;$("#app").hidden=true;
+ document.body.insertAdjacentHTML("afterbegin",`<div id="capPage" class="min-h-screen bg-light-background text-light-on-background flex items-center justify-center p-5"><section class="w-full max-w-sm bg-light-surface border border-light-outline-variant rounded-xl p-6 flex flex-col gap-5 text-center">
+  <span class="material-symbols-outlined text-[48px] text-light-primary mx-auto" aria-hidden="true">receipt_long</span>
+  <div class="flex flex-col gap-1"><h1 class="font-headline text-headline-md text-light-on-surface">צילום מסמך ל-DocuHome</h1><p id="capSub" class="font-body text-body-md text-light-on-surface-variant">מצלמים את הקבלה, והיא עולה ישר למחשב</p></div>
+  <label class="w-full inline-flex items-center justify-center gap-2 px-5 py-4 rounded-md bg-light-primary text-light-on-primary cursor-pointer"><input id="capFile" type="file" accept="image/*" capture="environment" class="sr-only"><span class="material-symbols-outlined text-[24px]" aria-hidden="true">photo_camera</span><span id="capBtn" class="font-label text-label-lg">צילום המסמך</span></label>
+  <p class="font-body text-label-sm text-light-on-surface-variant">טיפ: מניחים את הקבלה על משטח כהה, באור טוב, ומצלמים מלמעלה.</p>
+  <p id="capMsg" role="alert" class="font-label text-label-md text-light-primary min-h-[16px]"></p>
+ </section></div>`);
+ const msg=(t,ok)=>{const e=$("#capMsg");e.textContent=t;e.classList.toggle("text-light-error",!ok);e.classList.toggle("text-light-primary",!!ok)};
+ $("#capFile").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  msg("שולח למחשב…",true);
+  try{
+   let b=await shrink(f,1800,.82);if(b.size>1.2e6)b=await shrink(f,1400,.7);
+   const d=await toData(b);
+   const{data,error}=await SB.rpc("cap_send",{p_code:code,p_mime:"image/jpeg",p_data:d.slice(d.indexOf(",")+1)});
+   if(error||!data){msg("הקוד פג תוקף. במחשב לוחצים שוב על \"צילום בטלפון\" וסורקים מחדש");return}
+   msg("נשלח למחשב ✓ אפשר להסתכל על המסך",true);$("#capBtn").textContent="צילום מסמך נוסף";$("#capSub").textContent="רוצים להוסיף עוד מסמך? במחשב לוחצים שוב על צילום בטלפון.";
+  }catch(x){msg("לא הצלחתי לשלוח את התמונה. נסו שוב")}
+ });
+}
 /* phone side: opened from the QR */
 function qrPhone(code){
  $("#gate").hidden=true;$("#app").hidden=true;
@@ -221,7 +276,7 @@ function setMode(m){gmode=m;const su=m==="signup";
  $("#gErr").textContent="";$("#gErr").classList.replace("text-light-primary","text-light-error");}
 function gMsg(t,ok){const e=$("#gErr");e.textContent=t;e.classList.toggle("text-light-primary",!!ok);e.classList.toggle("text-light-error",!ok)}
 function updateGate(){}
-function showGate(){if(QR_IN)return;items=[];settings={};uid=null;me=null;urls={};$("#app").hidden=true;$("#gate").hidden=false;$("#gPass").value="";window.scrollTo(0,0);qrCode=null;qrStart()}
+function showGate(){if(QR_IN||CAP_IN)return;items=[];settings={};uid=null;me=null;urls={};$("#app").hidden=true;$("#gate").hidden=false;$("#gPass").value="";window.scrollTo(0,0);qrCode=null;qrStart()}
 async function startSession(session){
  me=session.user;uid=me.id;meName=(me.user_metadata&&me.user_metadata.full_name)||"";
  $("#enterBtn").disabled=true;gMsg("טוען את המסמכים שלך…",true);
@@ -279,9 +334,9 @@ $("#loginForm").addEventListener("submit",async e=>{
  }
 });
 let started=null;
-if(QR_IN)qrPhone(QR_IN);else qrStart();
+if(QR_IN)qrPhone(QR_IN);else if(CAP_IN)capPhone(CAP_IN);else qrStart();
 SB.auth.onAuthStateChange((ev,session)=>{
- if(QR_IN)return;
+ if(QR_IN||CAP_IN)return;
  // always start at the login screen: a session left from an earlier visit is closed on this device
  if(ev==="INITIAL_SESSION"&&session&&!/[?&]code=/.test(location.search)){setTimeout(()=>SB.auth.signOut({scope:"local"}),0);return}
  if(ev==="PASSWORD_RECOVERY"){setTimeout(()=>dialog("בחירת סיסמה חדשה",`<label class="flex flex-col gap-1.5"><span class="${LBL}">סיסמה חדשה (לפחות 8 תווים)</span><input name="np" type="password" autocomplete="new-password" class="${INP}"></label>`,"שמירה",async d=>{const v=d.querySelector("[name=np]").value;if(v.length<8){toast("לפחות 8 תווים");return}const{error}=await SB.auth.updateUser({password:v});toast(error?authErr(error):"הסיסמה עודכנה")}),0)}
