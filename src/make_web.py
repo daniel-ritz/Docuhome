@@ -22,6 +22,11 @@ card=f'''<section class="bg-light-surface border border-light-outline-variant ro
             <h2 class="font-headline text-headline-md text-light-on-surface" id="gTitle">כניסה לחשבון</h2>
             <p class="font-body text-body-md text-light-on-surface-variant" id="gSub">התחברו כדי לצפות במסמכים ובאחריות של הבית</p>
           </div>
+          <button type="button" id="faceBtn" class="w-full inline-flex items-center justify-center gap-3 px-5 py-3 rounded-md bg-light-primary-soft text-light-on-primary-soft hover:bg-light-secondary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">qr_code_scanner</span>
+            <span class="font-label text-label-lg">כניסה עם זיהוי פנים בטלפון</span>
+          </button>
+          <p class="font-body text-label-sm text-light-on-surface-variant text-center -mt-3">יופיע קוד QR: סורקים אותו בטלפון ומאשרים בזיהוי פנים</p>
           <button type="button" id="googleBtn" class="w-full inline-flex items-center justify-center gap-3 px-5 py-3 rounded-md border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
             <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
             <span class="font-label text-label-lg">המשך עם Google</span>
@@ -44,7 +49,7 @@ rep('const aiOn=()=>!!(sample&&aiLim&&aiLim.images);','const aiOn=()=>false; // 
 
 # ---- storage layer
 cut('/* ---------- storage ---------- */','/* ---------- nav ---------- */',r'''/* ---------- storage (Supabase) ---------- */
-const SB=window.supabase.createClient(window.DOCUHOME_CONFIG.url,window.DOCUHOME_CONFIG.key,{auth:{flowType:"pkce",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const SB=window.supabase.createClient(window.DOCUHOME_CONFIG.url,window.DOCUHOME_CONFIG.key,{auth:{flowType:"pkce",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,experimental:{passkey:true}}});
 let me=null;
 function loadLocal(){}
 async function signAll(list){const paths=[...new Set(list.flatMap(i=>(i.files||[]).map(f=>f.path)).filter(p=>p&&!urls[p]))];if(!paths.length)return;const{data}=await SB.storage.from("docs").createSignedUrls(paths,60*60*24);(data||[]).forEach(d=>{if(d.signedUrl&&d.path)urls[d.path]=d.signedUrl})}
@@ -101,11 +106,13 @@ rep('סריקת ה-AI זמינה רק כשהאתר פתוח דרך claude.ai. א
 # ---- settings: password change instead of PIN
 i=s.index(' const sec2=`<form id="pinForm"');j=s.index('\n',i)
 s=s[:i]+''' const sec2=`<form id="pwForm" class="flex flex-col gap-4"><div class="grid grid-cols-1 md:grid-cols-2 gap-4"><label class="flex flex-col gap-1.5"><span class="${LBL}">סיסמה חדשה (לפחות 8 תווים)</span><input name="p1" type="password" autocomplete="new-password" class="${INP}"></label><label class="flex flex-col gap-1.5"><span class="${LBL}">שוב, לאימות</span><input name="p2" type="password" autocomplete="new-password" class="${INP}"></label></div><p id="pinErr" class="font-label text-label-md text-light-error"></p><div><button class="${BTN1}"><span class="font-label text-label-lg">עדכון סיסמה</span></button></div></form>`;'''+s[j:]
-rep('sec("lock","קוד כניסה אישי","",sec2)','sec("lock","סיסמה","",sec2)')
+rep('sec("lock","קוד כניסה אישי","",sec2)','sec("lock","סיסמה","",sec2)+sec("face","כניסה עם זיהוי פנים","מוסיפים פעם אחת, ומאז נכנסים מהמחשב בסריקת QR בטלפון ואישור בזיהוי פנים, בלי סיסמה.",`<ol class="list-decimal pr-5 flex flex-col gap-1 font-body text-body-md text-light-on-surface-variant"><li>לוחצים על הכפתור למטה.</li><li>בחלון שנפתח בוחרים <strong>טלפון או טאבלט</strong> (iPhone, iPad או Android).</li><li>סורקים את ה-QR במצלמה של הטלפון ומאשרים בזיהוי פנים. הטלפון שומר את המפתח.</li></ol><div><button type="button" data-act="addpasskey" class="${BTN1}">${ic("add",20)}<span class="font-label text-label-lg">הוספת זיהוי פנים</span></button></div>`)')
 rep('const p=settings.profile||{};const nm=p.name||meName||"";','const p={email:me&&me.email,...(settings.profile||{})};const nm=p.name||meName||"";')
 i=s.index(' else if(f.id==="pinForm")');j=s.index('\n',i)
 s=s[:i]+''' else if(f.id==="pwForm"){e.preventDefault();const a=f.p1.value,b=f.p2.value;if(a.length<8){$("#pinErr").textContent="הסיסמה צריכה להיות לפחות 8 תווים";return}if(a!==b){$("#pinErr").textContent="הסיסמאות לא זהות";return}const{error}=await SB.auth.updateUser({password:a});if(error){$("#pinErr").textContent=authErr(error)}else{f.reset();$("#pinErr").textContent="";toast("הסיסמה עודכנה")}}'''+s[j:]
 rep(''' else if(a==="rmdoc"){const n=+t.dataset.n;$("#dlg").close();await patchItem(c=>{c.files.splice(n,1)});toast("המסמך הוסר")}''',''' else if(a==="rmdoc"){const n=+t.dataset.n;$("#dlg").close();const f=curItem().files[n];await patchItem(c=>{c.files.splice(n,1)});if(f&&f.path)SB.storage.from("docs").remove([f.path]).catch(()=>{});toast("המסמך הוסר")}''')
+rep(''' else if(a==="pinoff")''',''' else if(a==="addpasskey"){if(!window.PublicKeyCredential){toast("הדפדפן הזה לא תומך בזיהוי פנים");return}const{error}=await SB.auth.registerPasskey();if(error)toast(pkErr(error));else toast("זיהוי הפנים נוסף! מעכשיו אפשר להיכנס איתו")}
+ else if(a==="pinoff")''')
 rep(''' if(a==="logout"){$("#app").hidden=true;$("#gate").hidden=false;$("#pinIn").value="";updateGate();window.scrollTo(0,0)}''',''' if(a==="logout"){await SB.auth.signOut();showGate()}''')
 rep('$("#uMail").textContent=p.email||(uid?"מחובר דרך Claude":"שמירה בדפדפן")','$("#uMail").textContent=(me&&me.email)||p.email||""')
 
@@ -141,6 +148,18 @@ async function startSession(session){
 }
 $("#swBtn").onclick=()=>setMode(gmode==="login"?"signup":"login");
 $("#quickEnter").onclick=()=>{setMode("login");$("#gEmail").focus()};
+function pkErr(e){const m=String(e&&e.message||"");
+ if(/NotAllowed|not allowed|timed out|cancel|abort/i.test(m))return"הכניסה בוטלה או שעבר הזמן. נסו שוב";
+ if(/not support|WebAuthn/i.test(m))return"הדפדפן הזה לא תומך בכניסה עם זיהוי פנים. נסו Chrome, Safari או Edge מעודכנים";
+ if(/disabled|not enabled/i.test(m))return"הכניסה עם זיהוי פנים עוד לא הופעלה ב-Supabase";
+ if(/not found|no passkey|credential/i.test(m))return"לא מצאתי זיהוי פנים שמור לחשבון. היכנסו עם סיסמה והוסיפו אותו בהגדרות";
+ return authErr(e)}
+$("#faceBtn").onclick=async()=>{
+ if(!window.PublicKeyCredential){gMsg("הדפדפן הזה לא תומך בכניסה עם זיהוי פנים");return}
+ gMsg("בחלון שנפתח בחרו בטלפון, סרקו את ה-QR ואשרו בזיהוי פנים",true);
+ const{error}=await SB.auth.signInWithPasskey();
+ if(error)gMsg(pkErr(error));
+};
 $("#googleBtn").onclick=()=>gMsg("כניסה עם Google תתווסף בהמשך. בינתיים התחברו עם אימייל וסיסמה.");
 $("#forgotBtn").onclick=async()=>{const em=$("#gEmail").value.trim();if(!em){gMsg("כתבו קודם את כתובת האימייל");$("#gEmail").focus();return}
  const{error}=await SB.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});gMsg(error?authErr(error):"שלחנו לך אימייל עם קישור לאיפוס הסיסמה",!error)};
@@ -162,6 +181,8 @@ $("#loginForm").addEventListener("submit",async e=>{
 });
 let started=null;
 SB.auth.onAuthStateChange((ev,session)=>{
+ // always start at the login screen: a session left from an earlier visit is closed on this device
+ if(ev==="INITIAL_SESSION"&&session&&!/[?&]code=/.test(location.search)){setTimeout(()=>SB.auth.signOut({scope:"local"}),0);return}
  if(ev==="PASSWORD_RECOVERY"){setTimeout(()=>dialog("בחירת סיסמה חדשה",`<label class="flex flex-col gap-1.5"><span class="${LBL}">סיסמה חדשה (לפחות 8 תווים)</span><input name="np" type="password" autocomplete="new-password" class="${INP}"></label>`,"שמירה",async d=>{const v=d.querySelector("[name=np]").value;if(v.length<8){toast("לפחות 8 תווים");return}const{error}=await SB.auth.updateUser({password:v});toast(error?authErr(error):"הסיסמה עודכנה")}),0)}
  if(session&&session.user&&started!==session.user.id){started=session.user.id;setTimeout(()=>startSession(session),0)}
  if(ev==="SIGNED_OUT"){started=null;showGate()}
