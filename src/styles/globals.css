@@ -227,3 +227,26 @@ dialog::backdrop {
 .enter-up { animation: enter-up var(--duration-enter) ease-out both; }
 @keyframes enter-up { from { opacity: 0; transform: translateY(8px); } }
 @keyframes fade-in { from { opacity: 0; } }
+
+/* ---------- מסך הכניסה ---------- */
+.login-bg {
+  background:
+    radial-gradient(60% 55% at 25% 45%, color-mix(in srgb, var(--color-primary-container) 30%, transparent), transparent 70%),
+    radial-gradient(40% 40% at 90% 10%, color-mix(in srgb, var(--color-primary) 10%, transparent), transparent 70%),
+    var(--color-background);
+}
+.scene-fallback {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-primary) 18%, transparent), transparent);
+}
+/* כרטיס זכוכית: רקע חצי שקוף עם טשטוש של מה שמאחוריו */
+.glass > * {
+  background: color-mix(in srgb, var(--color-surface) 72%, transparent);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+}
+.text-gradient {
+  background: linear-gradient(90deg, var(--color-primary), var(--color-inverse-primary) 140%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
