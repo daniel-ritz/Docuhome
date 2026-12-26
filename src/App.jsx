@@ -1,0 +1,59 @@
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import AppLayout from './components/AppLayout.jsx'
+import RequireAuth from './components/RequireAuth.jsx'
+import { AuthProvider } from './context/AuthContext.jsx'
+import { DataProvider } from './context/DataContext.jsx'
+import { FaceSetupProvider } from './context/FaceSetupContext.jsx'
+import { ToastProvider } from './context/ToastContext.jsx'
+import AddProductPage from './pages/AddProductPage.jsx'
+import DashboardPage from './pages/DashboardPage.jsx'
+import EditProductPage from './pages/EditProductPage.jsx'
+import LoginPage from './pages/LoginPage.jsx'
+import PhoneCapturePage from './pages/PhoneCapturePage.jsx'
+import PhoneLoginPage from './pages/PhoneLoginPage.jsx'
+import ProductPage from './pages/ProductPage.jsx'
+import RemindersPage from './pages/RemindersPage.jsx'
+import ScanPage from './pages/ScanPage.jsx'
+import SettingsPage from './pages/SettingsPage.jsx'
+
+function AccountProviders() {
+  return (
+    <AuthProvider>
+      <DataProvider>
+        <FaceSetupProvider>
+          <Outlet />
+        </FaceSetupProvider>
+      </DataProvider>
+    </AuthProvider>
+  )
+}
+
+export default function App() {
+  return (
+    <ToastProvider>
+      <BrowserRouter>
+        <Routes>
+          {/* דפים שנפתחים בטלפון מסריקת QR. הם לא נוגעים בחשבון שמחובר בטלפון. */}
+          <Route path="/phone-login" element={<PhoneLoginPage />} />
+          <Route path="/phone-capture" element={<PhoneCapturePage />} />
+
+          <Route element={<AccountProviders />}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route element={<RequireAuth />}>
+              <Route element={<AppLayout />}>
+                <Route path="/" element={<DashboardPage />} />
+                <Route path="/add" element={<AddProductPage />} />
+                <Route path="/scan" element={<ScanPage />} />
+                <Route path="/product/:id" element={<ProductPage />} />
+                <Route path="/product/:id/edit" element={<EditProductPage />} />
+                <Route path="/reminders" element={<RemindersPage />} />
+                <Route path="/settings" element={<SettingsPage />} />
+              </Route>
+            </Route>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </ToastProvider>
+  )
+}

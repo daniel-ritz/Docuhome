@@ -1,0 +1,384 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>סריקת קבלה — DocuHome</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#005A71',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0E7490',
+        'light-on-primary-container': '#D3F1FF',
+        'light-primary-soft': '#DEF4FF',
+        'light-on-primary-soft': '#003544',
+        'light-secondary': '#46626E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C9E7F5',
+        'light-on-secondary-container': '#17343F',
+        'light-tertiary': '#794602',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDCBD',
+        'light-on-tertiary-container': '#4A2800',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#181C1E',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E6E8EB',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7FAFC',
+        'light-surface-container': '#F1F4F6',
+        'light-surface-container-high': '#E9F2F7',
+        'light-surface-container-highest': '#E0E3E5',
+        'light-on-surface': '#181C1E',
+        'light-surface-variant': '#DAE4E9',
+        'light-on-surface-variant': '#3F484C',
+        'light-outline': '#6F787D',
+        'light-outline-variant': '#DAE4E9',
+        'light-inverse-surface': '#2D3133',
+        'light-inverse-on-surface': '#EEF1F3',
+        'light-inverse-primary': '#81D1F0',
+        'dark-primary': '#81D1F0',
+        'dark-on-primary': '#003544',
+        'dark-primary-container': '#0E7490',
+        'dark-on-primary-container': '#D3F1FF',
+        'dark-primary-soft': '#004D62',
+        'dark-on-primary-soft': '#DEF4FF',
+        'dark-secondary': '#AECBD9',
+        'dark-on-secondary': '#17343F',
+        'dark-secondary-container': '#314D58',
+        'dark-on-secondary-container': '#C9E7F5',
+        'dark-tertiary': '#FFB86F',
+        'dark-on-tertiary': '#4A2800',
+        'dark-tertiary-container': '#693C00',
+        'dark-on-tertiary-container': '#FFDCBD',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101416',
+        'dark-on-background': '#E0E3E5',
+        'dark-surface': '#101416',
+        'dark-surface-dim': '#0B0F11',
+        'dark-surface-bright': '#363A3C',
+        'dark-surface-container-lowest': '#0B0F11',
+        'dark-surface-container-low': '#181C1E',
+        'dark-surface-container': '#1C2022',
+        'dark-surface-container-high': '#272B2C',
+        'dark-surface-container-highest': '#313537',
+        'dark-on-surface': '#E0E3E5',
+        'dark-surface-variant': '#3F484C',
+        'dark-on-surface-variant': '#BEC8CD',
+        'dark-outline': '#899297',
+        'dark-outline-variant': '#3F484C',
+        'dark-inverse-surface': '#E0E3E5',
+        'dark-inverse-on-surface': '#2D3133',
+        'dark-inverse-primary': '#006781',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Rubik"', 'sans-serif'],
+        'headline': ['"Rubik"', 'sans-serif'],
+        'title': ['"Heebo"', 'sans-serif'],
+        'body': ['"Heebo"', 'sans-serif'],
+        'label': ['"Heebo"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface-container-low text-light-on-surface font-body min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="max-w-[1440px] mx-auto min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Right-side Navigation Sidebar -->
+    <aside class="w-64 shrink-0 bg-light-surface border-l border-light-outline-variant min-h-[1024px] flex flex-col justify-between p-6" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-8">
+        <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 px-2">
+          <div class="w-10 h-10 rounded-md bg-light-primary flex items-center justify-center text-light-on-primary">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">folder_managed</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">DocuHome</span>
+            <span class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">ניהול מסמכי הבית</span>
+          </div>
+        </a>
+
+        <nav aria-label="תפריט ראשי" class="flex flex-col gap-1.5">
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">grid_view</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">לוח בקרה</span>
+          </a>
+
+          <a href="../add-product/AddProduct.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add_circle</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">הוספת מוצר</span>
+          </a>
+
+          <a href="ScanReceipt.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-md bg-light-primary-soft text-light-on-primary-soft transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">document_scanner</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">סריקת קבלה</span>
+          </a>
+
+          <a href="../reminders/Reminders.html" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change">
+            <span class="flex items-center gap-3">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">תזכורות</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center justify-center min-w-6 h-6 px-1.5 rounded-full bg-light-primary text-light-on-primary tabular-nums">
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">3</span>
+            </span>
+          </a>
+
+          <a href="../settings/Settings.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">הגדרות</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-6 border-t border-light-outline-variant flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-full bg-light-primary-soft text-light-on-primary-soft flex items-center justify-center shrink-0">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">נכ</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-lg text-light-on-surface truncate" data-design-text-token="label-lg">נועה כהן</span>
+            <span class="font-body text-label-sm text-light-on-surface-variant truncate" data-design-text-token="label-sm">noa.cohen@gmail.com</span>
+          </div>
+        </div>
+        <a href="../landing-login/LandingLogin.html" aria-label="יציאה מהחשבון" class="text-light-outline hover:text-light-on-surface transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 p-8 flex flex-col gap-6">
+      <header class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-col gap-1">
+          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">סריקת קבלה חכמה</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">העלו תמונה של הקבלה והמערכת תזהה ותמלא עבורכם את כל הפרטים.</p>
+        </div>
+
+        <label class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-surface-container cursor-pointer transition-colors duration-state-change">
+          <input type="file" accept="image/*,.pdf" class="sr-only">
+          <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">upload_file</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">החלפת תמונת קבלה</span>
+        </label>
+      </header>
+
+      <!-- 2-column Split: Receipt + AI Scan State | Auto-filled Preview Form -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+        <!-- Receipt Preview & AI Scanning Status -->
+        <section class="lg:col-span-5 bg-light-surface border border-light-outline-variant rounded-xl p-6 flex flex-col gap-5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-headline text-headline-sm text-light-on-surface" data-design-text-token="headline-sm">תמונת הקבלה שנסרקה</h2>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-primary-soft text-light-on-primary-soft">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_awesome</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">סריקת AI הושלמה</span>
+            </span>
+          </div>
+
+          <div class="relative rounded-lg overflow-hidden border border-light-outline-variant bg-light-surface-container-low">
+            <img src="images/image_1.png" alt="תמונת קבלה של א.ל.מ עבור מייבש כביסה AEG" class="w-full aspect-[3/4] object-cover">
+            <!-- AI Scan highlight bar -->
+            <div class="px-4 py-3 bg-light-surface border-t border-light-outline-variant flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2 text-light-primary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+                <span class="font-label text-label-md" data-design-text-token="label-md">זוהו 6 שדות ב-98% התאמה</span>
+              </div>
+              <button id="rescanBtn" type="button" class="font-label text-label-md text-light-primary hover:underline" data-design-text-token="label-md">סריקה מחדש</button>
+            </div>
+          </div>
+
+          <!-- AI Scanning State Box (toggled when rescanBtn clicked) -->
+          <div id="scanningState" class="hidden rounded-lg bg-light-primary-soft text-light-on-primary-soft p-4 flex items-center gap-3">
+            <span class="material-symbols-outlined text-[22px] animate-spin" aria-hidden="true">progress_activity</span>
+            <div class="flex flex-col">
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">סורק קבלה באמצעות AI...</span>
+              <span class="font-body text-label-md" data-design-text-token="label-md">מזהה שם חנות, תאריך רכישה, פריטים ותקופת אחריות</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Auto-filled Fields for Confirmation -->
+        <section class="lg:col-span-7 bg-light-surface border border-light-outline-variant rounded-xl p-8 flex flex-col gap-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-light-outline-variant">
+            <div class="flex flex-col gap-1">
+              <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">פרטים שמולאו אוטומטית</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">בדקו שהפרטים תואמים לקבלה ואשרו את השמירה.</p>
+            </div>
+            <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">auto_awesome</span>
+              <span class="font-label text-label-md" data-design-text-token="label-md">מולא אוטומטית</span>
+            </span>
+          </div>
+
+          <form action="../dashboard/Dashboard.html" class="flex flex-col gap-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">שם המוצר שזוהה</span>
+                <input type="text" value="מייבש כביסה AEG 8 ק״ג" class="w-full px-3.5 py-2.5 rounded-md border border-light-primary bg-light-surface text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary text-body-md">
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">קטגוריה</span>
+                <select class="w-full px-3.5 py-2.5 rounded-md border border-light-primary bg-light-surface text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary text-body-md">
+                  <option value="כביסה" selected>כביסה</option>
+                  <option value="מטבח">מטבח</option>
+                  <option value="אלקטרוניקה">אלקטרוניקה</option>
+                  <option value="ריהוט">ריהוט</option>
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">חנות</span>
+                <input type="text" value="א.ל.מ" class="w-full px-3.5 py-2.5 rounded-md border border-light-primary bg-light-surface text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary text-body-md">
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">מחיר כולל מע״מ (₪)</span>
+                <input type="number" value="2490" class="w-full px-3.5 py-2.5 rounded-md border border-light-primary bg-light-surface text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary text-body-md tabular-nums">
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">תאריך רכישה</span>
+                <input type="date" value="2026-12-19" class="w-full px-3.5 py-2.5 rounded-md border border-light-primary bg-light-surface text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary text-body-md tabular-nums">
+              </label>
+
+              <label class="flex flex-col gap-1.5">
+                <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">תוקף אחריות (שנתיים יבואן)</span>
+                <input type="date" value="2028-12-19" class="w-full px-3.5 py-2.5 rounded-md border border-light-primary bg-light-surface text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary text-body-md tabular-nums">
+              </label>
+            </div>
+
+            <!-- Additional Documents (Warranty Certificate, Manual, etc.) -->
+            <div class="pt-4 border-t border-light-outline-variant flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-col gap-0.5">
+                  <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">מסמכים נוספים (אופציונלי)</h3>
+                  <p class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">הוסיפו תעודת אחריות או הוראות הפעלה — נזהה מהן גם מספרי טלפון של ספק ושירות תיקונים.</p>
+                </div>
+                <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-light-primary-soft text-light-on-primary-soft hover:bg-light-secondary-container cursor-pointer transition-colors duration-state-change">
+                  <input type="file" accept="image/*,.pdf" class="sr-only">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_photo_alternate</span>
+                  <span class="font-label text-label-md" data-design-text-token="label-md">סריקת תעודת אחריות / מסמך</span>
+                </label>
+              </div>
+
+              <div class="p-4 rounded-lg bg-light-surface-container-low border border-light-outline-variant flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">verified_user</span>
+                  <div class="flex flex-col">
+                    <span class="font-label text-label-lg text-light-on-surface" data-design-text-token="label-lg">תעודת_אחריות_AEG.pdf</span>
+                    <span class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">חולץ אוטומטית: שירות AEG <span class="font-mono tabular-nums">1-700-500-200</span> • ספק א.ל.מ <span class="font-mono tabular-nums">03-5701234</span></span>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-md" data-design-text-token="label-md">נסרק</span>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-light-outline-variant flex items-center justify-end gap-3">
+              <a href="../add-product/AddProduct.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change">
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">עריכה ידנית</span>
+              </a>
+
+              <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-md bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">אישור ושמירת מוצר</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const rescanBtn = document.getElementById('rescanBtn');
+      const scanningState = document.getElementById('scanningState');
+      rescanBtn.addEventListener('click', () => {
+        scanningState.classList.remove('hidden');
+        setTimeout(() => {
+          scanningState.classList.add('hidden');
+        }, 1600);
+      });
+    })();
+  </script>
+
+
+
+</body></html>
