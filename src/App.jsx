@@ -5,7 +5,9 @@ import { AuthProvider } from './context/AuthContext.jsx'
 import { DataProvider } from './context/DataContext.jsx'
 import { FaceSetupProvider } from './context/FaceSetupContext.jsx'
 import { ToastProvider } from './context/ToastContext.jsx'
+import AddProductPage from './pages/AddProductPage.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
+import EditProductPage from './pages/EditProductPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 
 function AccountProviders() {
@@ -31,6 +33,8 @@ export default function App() {
             <Route element={<RequireAuth />}>
               <Route element={<AppLayout />}>
                 <Route path="/" element={<DashboardPage />} />
+                <Route path="/add" element={<AddProductPage />} />
+                <Route path="/product/:id/edit" element={<EditProductPage />} />
               </Route>
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
