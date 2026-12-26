@@ -11,9 +11,23 @@ import { useData } from '../context/DataContext.jsx'
 import { mainFile, useProductForm } from '../hooks/useProductForm.js'
 import { documentTitle, emptyProduct, isImage } from '../lib/products.js'
 
+// קו סריקה שעובר על הקבלה בזמן שה-AI קורא אותה
+function ScanOverlay() {
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      <div className="scan-grid absolute inset-0" />
+      {['top-3 right-3 border-t-2 border-r-2', 'top-3 left-3 border-t-2 border-l-2', 'bottom-3 right-3 border-b-2 border-r-2', 'bottom-3 left-3 border-b-2 border-l-2'].map((c) => (
+        <span key={c} className={`scan-corner absolute h-8 w-8 rounded-sm border-primary ${c}`} />
+      ))}
+      <div className="scan-line absolute inset-x-0 h-24" />
+    </div>
+  )
+}
+
 function ReceiptCard({ form, receipt }) {
   const { fileUrl } = useData()
   const { draft, scan, busy, addFiles, scanAgain } = form
+  const scanning = scan?.state === 'busy'
   return (
     <Card className="flex min-w-0 flex-col gap-5 p-md sm:p-lg lg:col-span-5">
       <div className="flex flex-wrap items-center justify-between gap-sm">
@@ -27,11 +41,14 @@ function ReceiptCard({ form, receipt }) {
       {receipt ? (
         <div className="overflow-hidden rounded-lg border border-outline-variant bg-surface-container-low">
           {isImage(receipt) ? (
-            <img
-              src={fileUrl(receipt)}
-              alt="תמונת הקבלה"
-              className="aspect-[4/3] w-full bg-surface-container object-contain lg:aspect-[3/4]"
-            />
+            <div className={`relative ${scanning ? 'scan-active' : ''}`}>
+              <img
+                src={fileUrl(receipt)}
+                alt="תמונת הקבלה"
+                className="aspect-[4/3] w-full bg-surface-container object-contain lg:aspect-[3/4]"
+              />
+              {scanning && <ScanOverlay />}
+            </div>
           ) : (
             <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-sm p-md text-primary lg:aspect-[3/4]">
               <Icon name="picture_as_pdf" size={64} />
@@ -116,7 +133,10 @@ export default function ScanPage() {
   const form = useProductForm(emptyProduct)
   const { draft, busy, saving, nameMissing, setField, addFiles, save } = form
   const receipt = mainFile(draft)
-  const field = (name) => ({ name, value: draft[name], onChange: setField, highlight: draft.scanned })
+  // אחרי סריקה השדות נדלקים אחד אחרי השני
+  const ORDER = ['name', 'cat', 'store', 'price', 'buyDate', 'warEnd']
+  const delay = (name) => ({ animationDelay: `${ORDER.indexOf(name) * 110}ms` })
+  const field = (name) => ({ name, value: draft[name], onChange: setField, highlight: draft.scanned, style: delay(name) })
 
   return (
     <>
@@ -153,7 +173,7 @@ export default function ScanPage() {
           <form onSubmit={save} noValidate className="flex flex-col gap-5">
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               <TextField label="שם המוצר שזוהה" aria-invalid={nameMissing} {...field('name')} />
-              <CategorySelect value={draft.cat} onChange={setField} highlight={draft.scanned} />
+              <CategorySelect value={draft.cat} onChange={setField} highlight={draft.scanned} style={delay('cat')} />
               <TextField label="חנות" {...field('store')} />
               <TextField label="מחיר כולל מע״מ (₪)" type="number" {...field('price')} />
               <TextField label="תאריך רכישה" type="date" {...field('buyDate')} />

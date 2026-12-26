@@ -175,3 +175,52 @@ dialog::backdrop {
 @keyframes ring-draw {
   from { stroke-dasharray: 0 100; }
 }
+
+/* ---------- סריקת AI ---------- */
+/* קו אור שעובר על הקבלה מלמעלה למטה ובחזרה */
+.scan-line {
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--color-primary) 22%, transparent) 70%, var(--color-primary) 96%, transparent);
+  animation: scan-sweep 2.2s ease-in-out infinite;
+}
+.scan-line::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 4%;
+  height: 2px;
+  background: var(--color-primary);
+  box-shadow: 0 0 12px 2px var(--color-inverse-primary);
+}
+@keyframes scan-sweep {
+  0%, 100% { top: -6rem; }
+  50% { top: calc(100% - 4.5rem); }
+}
+.scan-active img { filter: saturate(0.85) brightness(1.03); }
+.scan-grid {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--color-primary) 10%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-primary) 10%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+  animation: fade-in var(--duration-enter) ease-out both;
+}
+.scan-corner { animation: corner-pulse 1.4s ease-in-out infinite; }
+@keyframes corner-pulse { 50% { opacity: 0.4; } }
+.scan-progress span { animation: progress-run 1.3s ease-in-out infinite; }
+@keyframes progress-run {
+  from { transform: translateX(110%); }
+  to { transform: translateX(-310%); }
+}
+.ai-sparkle { animation: sparkle 1.8s ease-in-out infinite; }
+@keyframes sparkle {
+  50% { transform: scale(1.18) rotate(12deg); opacity: 0.75; }
+}
+/* שדה שה-AI מילא נדלק לרגע */
+.ai-filled { animation: ai-fill 900ms ease-out both; }
+@keyframes ai-fill {
+  0% { background-color: var(--color-surface); box-shadow: 0 0 0 0 transparent; }
+  35% { background-color: var(--color-primary-soft); box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-primary) 18%, transparent); }
+  100% { background-color: var(--color-surface); box-shadow: 0 0 0 0 transparent; }
+}
+.enter-up { animation: enter-up var(--duration-enter) ease-out both; }
+@keyframes enter-up { from { opacity: 0; transform: translateY(8px); } }
+@keyframes fade-in { from { opacity: 0; } }
