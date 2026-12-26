@@ -12,6 +12,7 @@ import LoginPage from './pages/LoginPage.jsx'
 import ProductPage from './pages/ProductPage.jsx'
 import RemindersPage from './pages/RemindersPage.jsx'
 import ScanPage from './pages/ScanPage.jsx'
+import SettingsPage from './pages/SettingsPage.jsx'
 
 function AccountProviders() {
   return (
@@ -41,6 +42,7 @@ export default function App() {
                 <Route path="/product/:id" element={<ProductPage />} />
                 <Route path="/product/:id/edit" element={<EditProductPage />} />
                 <Route path="/reminders" element={<RemindersPage />} />
+                <Route path="/settings" element={<SettingsPage />} />
               </Route>
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
