@@ -1,0 +1,102 @@
+import { Link } from 'react-router-dom'
+import { useCountUp } from '../hooks/useCountUp.js'
+import { relativeDays } from '../lib/dates.js'
+import { formatMoney } from '../lib/products.js'
+import Icon from './Icon.jsx'
+
+const RING = [
+  { key: 'valid', label: 'בתוקף', stroke: 'stroke-success', dot: 'bg-success' },
+  { key: 'soon', label: 'נגמרות בקרוב', stroke: 'stroke-warning', dot: 'bg-warning' },
+  { key: 'expired', label: 'פגו', stroke: 'stroke-error', dot: 'bg-error' },
+]
+
+const box = 'flex min-w-0 gap-xs rounded-xl border border-outline-variant bg-surface p-md sm:p-lg'
+const tile = `${box} flex-col`
+
+// טבעת שמחולקת לפי מצב האחריות של המוצרים
+function StatusRing({ counts }) {
+  const total = RING.reduce((s, r) => s + counts[r.key], 0)
+  let offset = 0
+  return (
+    <svg viewBox="0 0 36 36" className="h-[72px] w-[72px] shrink-0 -rotate-90" aria-hidden="true">
+      <circle cx="18" cy="18" r="15.5" fill="none" strokeWidth="4" className="stroke-surface-container" />
+      {total > 0 &&
+        RING.map((r) => {
+          const part = (counts[r.key] / total) * 100
+          const el = part > 0 && (
+            <circle
+              key={r.key}
+              cx="18"
+              cy="18"
+              r="15.5"
+              fill="none"
+              strokeWidth="4"
+              pathLength="100"
+              strokeDasharray={`${Math.max(part - 2, 0.5)} ${100 - Math.max(part - 2, 0.5)}`}
+              strokeDashoffset={-offset}
+              strokeLinecap="round"
+              className={`${r.stroke} ring-draw`}
+            />
+          )
+          offset += part
+          return el
+        })}
+    </svg>
+  )
+}
+
+export default function DashboardStats({ stats }) {
+  const value = useCountUp(stats.protectedValue)
+  const docs = useCountUp(stats.documents)
+  const { next } = stats
+  return (
+    <section className="grid grid-cols-2 gap-md xl:grid-cols-4" aria-label="סיכום">
+      <div className="hero-tile relative col-span-2 flex sm:col-span-1 min-w-0 flex-col gap-xs overflow-hidden rounded-xl bg-gradient-to-bl from-primary to-primary-container p-md text-on-primary sm:p-lg">
+        <span className="text-label-lg opacity-90">שווי המוצרים שמוגנים באחריות</span>
+        <span className="font-heading text-display-lg-mobile tabular-nums sm:text-display-lg">{formatMoney(value)}</span>
+        <span className="text-body-md opacity-90">
+          {stats.withWarranty} מוצרים עדיין באחריות
+        </span>
+      </div>
+
+      <div className={`${box} col-span-2 items-center gap-md sm:col-span-1`}>
+        <StatusRing counts={stats.counts} />
+        <div className="flex min-w-0 flex-col gap-xs">
+          <span className="text-label-lg text-on-surface-variant">מצב האחריות</span>
+          <ul className="flex flex-col gap-0.5 text-body-md text-on-surface">
+            {RING.map((r) => (
+              <li key={r.key} className="flex items-center gap-sm">
+                <span className={`h-2 w-2 shrink-0 rounded-full ${r.dot}`} />
+                <span className="tabular-nums">{stats.counts[r.key]}</span> {r.label}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      {next ? (
+        <Link to={`/product/${next.item.id}`} className={`${tile} group`}>
+          <span className="text-label-lg text-on-surface-variant">האחריות הבאה שנגמרת</span>
+          <span className="truncate text-title-md text-on-surface group-hover:text-primary">{next.item.name}</span>
+          <span className={`font-heading text-headline-md tabular-nums sm:text-headline-lg ${next.days <= 60 ? 'text-warning' : 'text-success'}`}>
+            {relativeDays(next.days)}
+          </span>
+        </Link>
+      ) : (
+        <div className={tile}>
+          <span className="text-label-lg text-on-surface-variant">האחריות הבאה שנגמרת</span>
+          <span className="text-body-md text-on-surface-variant">אין מוצרים באחריות כרגע</span>
+        </div>
+      )}
+
+      <Link to="/scan" className={`${tile} group`}>
+        <span className="flex items-center justify-between text-label-lg text-on-surface-variant">
+          מסמכים שמורים
+          <Icon name="folder_open" size={20} className="text-primary" />
+        </span>
+        <span className="font-heading text-headline-md tabular-nums text-on-surface sm:text-headline-lg">{docs}</span>
+        <span className="text-body-md text-on-surface-variant group-hover:text-primary">קבלות, פוליסות ותיקונים</span>
+      </Link>
+    </section>
+  )
+}

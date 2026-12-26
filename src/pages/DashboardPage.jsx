@@ -2,13 +2,16 @@ import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import Button from '../components/Button.jsx'
 import Card, { IconBadge } from '../components/Card.jsx'
+import DashboardStats from '../components/DashboardStats.jsx'
 import Icon from '../components/Icon.jsx'
 import PageHeader from '../components/PageHeader.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import ProductFilters from '../components/ProductFilters.jsx'
 import SoonBanner from '../components/SoonBanner.jsx'
+import WarrantyTimeline from '../components/WarrantyTimeline.jsx'
 import { useData } from '../context/DataContext.jsx'
 import { daysLeft } from '../lib/dates.js'
+import { dashboardStats, greeting, warrantyTimeline } from '../lib/insights.js'
 import { CATEGORIES, getCategory, getStatus } from '../lib/products.js'
 
 const ALWAYS_SHOWN = ['kitchen', 'tech', 'furn', 'laundry']
@@ -51,7 +54,7 @@ function EmptyState() {
 }
 
 export default function DashboardPage() {
-  const { items, soonDays } = useData()
+  const { items, soonDays, displayName } = useData()
   // החיפוש והסינון נשמרים בכתובת, כך שחזרה מדף מוצר לא מאפסת אותם
   const [params, setParams] = useSearchParams()
   const [query, setQuery] = useState(params.get('q') || '')
@@ -78,10 +81,12 @@ export default function DashboardPage() {
     .filter((i) => (category === 'all' || i.cat === category) && (!text || matches(i, text)))
     .sort((a, b) => urgency(a) - urgency(b))
 
+  const firstName = String(displayName || '').trim().split(/\s+/)[0]
+
   return (
     <>
       <PageHeader
-        title="המוצרים והמסמכים שלי"
+        title={firstName ? `${greeting()}, ${firstName}` : 'המוצרים והמסמכים שלי'}
         subtitle={subtitle}
         actions={
           <>
@@ -95,6 +100,9 @@ export default function DashboardPage() {
         }
       />
       <SoonBanner products={soon} />
+      {items.length > 0 && <DashboardStats stats={dashboardStats(items, soonDays)} />}
+      <WarrantyTimeline timeline={warrantyTimeline(items, soonDays)} />
+      <h2 className="-mb-sm font-heading text-headline-sm text-on-surface">כל המוצרים</h2>
       <ProductFilters
         query={query}
         onQuery={(value) => {
