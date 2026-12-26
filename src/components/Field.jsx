@@ -1,7 +1,7 @@
 import { CATEGORIES } from '../lib/products.js'
 
 export const inputClass = (highlight) =>
-  `w-full min-w-0 rounded-md border bg-surface px-3.5 py-2.5 text-body-lg text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary lg:text-body-md ${highlight ? 'border-primary' : 'border-outline-variant'}`
+  `w-full min-w-0 rounded-md border bg-surface px-3.5 py-2.5 text-body-lg text-on-surface placeholder:text-outline focus:border-primary focus:ring-1 focus:ring-primary lg:text-body-md ${highlight ? 'ai-filled border-primary' : 'border-outline-variant'}`
 
 export function Label({ children }) {
   return <span className="text-label-lg text-on-surface">{children}</span>
@@ -23,11 +23,11 @@ export function TextField({ label, highlight, type = 'text', className = '', ...
   )
 }
 
-export function CategorySelect({ value, highlight, onChange }) {
+export function CategorySelect({ value, highlight, onChange, style }) {
   return (
     <label className="flex min-w-0 flex-col gap-1.5">
       <Label>קטגוריה</Label>
-      <select name="cat" value={value} onChange={onChange} className={inputClass(highlight)}>
+      <select name="cat" value={value} onChange={onChange} style={style} className={inputClass(highlight)}>
         {!value && <option value="">בחרו קטגוריה</option>}
         {CATEGORIES.map((c) => (
           <option key={c.id} value={c.id}>

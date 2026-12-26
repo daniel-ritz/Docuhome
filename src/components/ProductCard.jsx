@@ -7,7 +7,7 @@ import Icon from './Icon.jsx'
 
 const DATE_COLOR = { soon: 'text-warning', expired: 'text-error' }
 
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, index = 0 }) {
   const { soonDays, fileUrl } = useData()
   const { search } = useLocation()
   const status = getStatus(product.warEnd, soonDays)
@@ -18,14 +18,15 @@ export default function ProductCard({ product }) {
     <Link
       to={`/product/${product.id}`}
       state={{ dashboardSearch: search }}
-      className="group flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-outline-variant bg-surface transition-colors duration-state hover:border-primary"
+      style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
+      className="lift enter-up group flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-outline-variant bg-surface"
     >
       <div className="relative aspect-[16/9] overflow-hidden bg-surface-container-low md:aspect-[4/3]">
         {photo ? (
-          <img src={fileUrl(photo)} alt="" loading="lazy" className="h-full w-full object-cover" />
+          <img src={fileUrl(photo)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-enter group-hover:scale-105" />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-primary-soft text-primary">
-            <Icon name={category.icon} size={64} />
+          <div className="card-media flex h-full w-full items-center justify-center text-primary">
+            <Icon name={category.icon} size={64} className="transition-transform duration-enter group-hover:-translate-y-1 group-hover:scale-110" />
           </div>
         )}
         <StatusBadge endDate={product.warEnd} className="absolute right-3 top-3" />
