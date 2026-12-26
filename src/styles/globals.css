@@ -1,58 +1,60 @@
-/* ערכי העיצוב מ-DESIGN.md. משנים צבע, פונט או מרווח כאן, והאתר כולו מתעדכן. */
+/* ערכי העיצוב מ-DESIGN.md. משנים צבע, פונט או מרווח כאן, והאתר כולו מתעדכן.
+   ערכת צבעים כהה (מ-26/12/2026). */
 :root {
-  /* צבע ראשי (טורקיז) */
-  --color-primary: #005A71;
-  --color-on-primary: #FFFFFF;
+  color-scheme: dark;
+  /* צבע ראשי (טורקיז זוהר) */
+  --color-primary: #4FD8EB;
+  --color-on-primary: #00232C;
   --color-primary-container: #0E7490;
   --color-on-primary-container: #D3F1FF;
-  --color-primary-soft: #DEF4FF;
-  --color-on-primary-soft: #003544;
+  --color-primary-soft: #0F2F3A;
+  --color-on-primary-soft: #A5ECF7;
 
   /* צבע משני */
-  --color-secondary: #46626E;
-  --color-on-secondary: #FFFFFF;
-  --color-secondary-container: #C9E7F5;
-  --color-on-secondary-container: #17343F;
+  --color-secondary: #9CC4D3;
+  --color-on-secondary: #0B2A35;
+  --color-secondary-container: #1D3A46;
+  --color-on-secondary-container: #C9E7F5;
 
   /* צבע שלישי */
-  --color-tertiary: #794602;
-  --color-on-tertiary: #FFFFFF;
-  --color-tertiary-container: #FFDCBD;
-  --color-on-tertiary-container: #4A2800;
+  --color-tertiary: #FFB870;
+  --color-on-tertiary: #4A2800;
+  --color-tertiary-container: #5C3500;
+  --color-on-tertiary-container: #FFDCBD;
 
   /* מצבים: בתוקף / פג בקרוב / פג תוקף */
-  --color-success: #15803D;
-  --color-on-success: #FFFFFF;
-  --color-success-container: #DCFCE7;
-  --color-on-success-container: #14532D;
-  --color-warning: #B45309;
-  --color-on-warning: #FFFFFF;
-  --color-warning-container: #FEF3C7;
-  --color-on-warning-container: #78350F;
-  --color-error: #BA1A1A;
-  --color-on-error: #FFFFFF;
-  --color-error-container: #FFDAD6;
-  --color-on-error-container: #93000A;
+  --color-success: #4ADE80;
+  --color-on-success: #052E16;
+  --color-success-container: #0E2D1C;
+  --color-on-success-container: #86EFAC;
+  --color-warning: #FBBF24;
+  --color-on-warning: #3B2300;
+  --color-warning-container: #33270B;
+  --color-on-warning-container: #FCD34D;
+  --color-error: #FF7A70;
+  --color-on-error: #3B0500;
+  --color-error-container: #3B1517;
+  --color-on-error-container: #FFB4AB;
 
   /* רקעים, טקסט וקווים */
-  --color-background: #FFFFFF;
-  --color-on-background: #181C1E;
-  --color-surface: #FFFFFF;
-  --color-surface-dim: #E6E8EB;
-  --color-surface-bright: #FFFFFF;
-  --color-surface-container-lowest: #FFFFFF;
-  --color-surface-container-low: #F7FAFC;
-  --color-surface-container: #F1F4F6;
-  --color-surface-container-high: #E9F2F7;
-  --color-surface-container-highest: #E0E3E5;
-  --color-on-surface: #181C1E;
-  --color-surface-variant: #DAE4E9;
-  --color-on-surface-variant: #3F484C;
-  --color-outline: #6F787D;
-  --color-outline-variant: #DAE4E9;
-  --color-inverse-surface: #2D3133;
-  --color-inverse-on-surface: #EEF1F3;
-  --color-inverse-primary: #81D1F0;
+  --color-background: #060C10;
+  --color-on-background: #E6F1F5;
+  --color-surface: #0E1920;
+  --color-surface-dim: #060C10;
+  --color-surface-bright: #1E2F38;
+  --color-surface-container-lowest: #05090C;
+  --color-surface-container-low: #081117;
+  --color-surface-container: #14222A;
+  --color-surface-container-high: #1A2B34;
+  --color-surface-container-highest: #22353F;
+  --color-on-surface: #E6F1F5;
+  --color-surface-variant: #22343D;
+  --color-on-surface-variant: #A3B6BE;
+  --color-outline: #71878F;
+  --color-outline-variant: #1F313A;
+  --color-inverse-surface: #E6F1F5;
+  --color-inverse-on-surface: #13202A;
+  --color-inverse-primary: #005A71;
 
   /* פונטים */
   --font-heading: 'Rubik', sans-serif;
@@ -129,7 +131,8 @@
 }
 
 dialog::backdrop {
-  background: rgb(24 28 30 / 0.45);
+  background: color-mix(in srgb, var(--color-surface-container-lowest) 70%, transparent);
+  backdrop-filter: blur(4px);
 }
 
 .material-symbols-outlined {
