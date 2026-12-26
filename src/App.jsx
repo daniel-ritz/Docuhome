@@ -9,6 +9,7 @@ import AddProductPage from './pages/AddProductPage.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
 import EditProductPage from './pages/EditProductPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
+import ProductPage from './pages/ProductPage.jsx'
 import ScanPage from './pages/ScanPage.jsx'
 
 function AccountProviders() {
@@ -36,6 +37,7 @@ export default function App() {
                 <Route path="/" element={<DashboardPage />} />
                 <Route path="/add" element={<AddProductPage />} />
                 <Route path="/scan" element={<ScanPage />} />
+                <Route path="/product/:id" element={<ProductPage />} />
                 <Route path="/product/:id/edit" element={<EditProductPage />} />
               </Route>
             </Route>
