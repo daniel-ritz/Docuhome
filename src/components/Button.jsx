@@ -2,9 +2,9 @@ import { Link } from 'react-router-dom'
 import Icon from './Icon.jsx'
 
 const BASE =
-  'inline-flex items-center justify-center rounded-md text-label-lg transition-colors duration-state disabled:opacity-60'
+  'inline-flex items-center justify-center rounded-md text-label-lg transition-[color,background-color,box-shadow,transform] duration-state active:scale-[0.97] disabled:opacity-60'
 const VARIANTS = {
-  primary: 'gap-sm px-5 py-2.5 bg-primary text-on-primary hover:bg-primary-container',
+  primary: 'gap-sm px-5 py-2.5 bg-primary text-on-primary btn-glow',
   secondary: 'gap-sm px-md py-2.5 border border-outline-variant bg-surface text-on-surface hover:bg-surface-container',
   soft: 'gap-1.5 px-3.5 py-2 bg-primary-soft text-on-primary-soft hover:bg-secondary-container',
   danger: 'gap-sm px-5 py-2.5 bg-error text-on-error',

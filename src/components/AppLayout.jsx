@@ -11,12 +11,15 @@ export default function AppLayout() {
   }, [pathname])
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-[1440px]">
+    <div className="app-bg mx-auto flex min-h-screen max-w-[1440px]">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileHeader />
         <main className="flex min-w-0 flex-1 flex-col gap-lg p-page pb-28 lg:pb-page">
-          <Outlet />
+          {/* כל מסך נכנס בתנועה רכה */}
+          <div key={pathname} className="page-enter flex min-w-0 flex-col gap-lg">
+            <Outlet />
+          </div>
         </main>
         <BottomNav />
       </div>

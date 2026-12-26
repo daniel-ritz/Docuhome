@@ -120,8 +120,8 @@ export default function DashboardPage() {
             לא נמצאו מוצרים שמתאימים לחיפוש.
           </p>
         )}
-        {visible.map((product) => (
-          <ProductCard key={product.id} product={product} />
+        {visible.map((product, i) => (
+          <ProductCard key={product.id} product={product} index={i} />
         ))}
       </section>
     </>

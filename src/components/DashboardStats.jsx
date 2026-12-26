@@ -10,7 +10,7 @@ const RING = [
   { key: 'expired', label: 'פגו', stroke: 'stroke-error', dot: 'bg-error' },
 ]
 
-const box = 'flex min-w-0 gap-xs rounded-xl border border-outline-variant bg-surface p-md sm:p-lg'
+const box = 'flex min-w-0 gap-xs rounded-xl border border-outline-variant bg-surface p-md sm:p-lg lift'
 const tile = `${box} flex-col`
 
 // טבעת שמחולקת לפי מצב האחריות של המוצרים
@@ -51,10 +51,10 @@ export default function DashboardStats({ stats }) {
   const { next } = stats
   return (
     <section className="grid grid-cols-2 gap-md xl:grid-cols-4" aria-label="סיכום">
-      <div className="hero-tile relative col-span-2 flex sm:col-span-1 min-w-0 flex-col gap-xs overflow-hidden rounded-xl bg-gradient-to-bl from-primary to-primary-container p-md text-on-primary sm:p-lg">
-        <span className="text-label-lg opacity-90">שווי המוצרים שמוגנים באחריות</span>
-        <span className="font-heading text-display-lg-mobile tabular-nums sm:text-display-lg">{formatMoney(value)}</span>
-        <span className="text-body-md opacity-90">
+      <div className="hero-tile lift relative col-span-2 flex min-w-0 flex-col gap-xs overflow-hidden rounded-xl border border-primary-container p-md text-on-surface sm:col-span-1 sm:p-lg">
+        <span className="text-label-lg text-on-surface-variant">שווי המוצרים שמוגנים באחריות</span>
+        <span className="text-gradient font-heading text-display-lg-mobile tabular-nums sm:text-display-lg">{formatMoney(value)}</span>
+        <span className="text-body-md text-on-surface-variant">
           {stats.withWarranty} מוצרים עדיין באחריות
         </span>
       </div>
