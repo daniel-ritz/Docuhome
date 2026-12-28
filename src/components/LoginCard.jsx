@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
+import { startGoogleLogin } from '../lib/googleLogin.js'
 import { rememberAccount } from '../lib/returning.js'
 import { supabase } from '../lib/supabase.js'
 import { authErrorText, passkeyErrorText, passkeysSupported } from '../lib/authErrors.js'
@@ -30,7 +31,7 @@ const TEXT = {
 }
 
 export default function LoginCard({ emailRef }) {
-  const { user, loginMethod } = useAuth()
+  const { user, loginMethod, returnError, clearReturnError } = useAuth()
   const { loadError, clearLoadError } = useData()
   const isDesktop = useIsDesktop()
   const location = useLocation()
@@ -40,7 +41,7 @@ export default function LoginCard({ emailRef }) {
   const [password, setPassword] = useState('')
   const [fullName, setFullName] = useState('')
   const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState(null) // { text, ok }
+  const [message, setMessage] = useState(returnError ? { text: returnError, ok: false } : null) // { text, ok }
 
   const signup = mode === 'signup'
   const text = TEXT[mode]
@@ -51,6 +52,21 @@ export default function LoginCard({ emailRef }) {
   const shown = user
     ? { text: 'טוען את המסמכים שלך…', ok: true }
     : message || (loadError ? { text: loadError, ok: false } : null)
+
+  // ההודעה כבר מוצגת כאן, ולא צריכה להופיע שוב בפעם הבאה
+  useEffect(() => {
+    if (returnError) clearReturnError()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const googleLogin = async () => {
+    clearLoadError()
+    setBusy(true)
+    showInfo('עוברים ל-Google…')
+    const failure = await startGoogleLogin()
+    setBusy(false)
+    if (failure) showError(failure)
+  }
 
   const submit = async (e) => {
     e.preventDefault()
@@ -127,7 +143,8 @@ export default function LoginCard({ emailRef }) {
       <button
         type="button"
         className={buttonClass('secondary', 'w-full py-3')}
-        onClick={() => showError('כניסה עם Google תתווסף בהמשך. בינתיים התחברו עם אימייל וסיסמה.')}
+        disabled={busy || Boolean(user)}
+        onClick={googleLogin}
       >
         <GoogleIcon />
         <span>המשך עם Google</span>

@@ -49,4 +49,5 @@ npm run dev
 1. ב-Supabase, ב-SQL Editor, מריצים את `supabase/schema.sql`, `supabase/qr_login.sql` ו-`supabase/phone_capture.sql`.
 2. מעלים את הפונקציה `supabase/functions/scan` ומגדירים סוד בשם `GEMINI_API_KEY`.
 3. לפרויקט Supabase אחר מגדירים `VITE_SUPABASE_URL` ו-`VITE_SUPABASE_KEY` (המפתח הציבורי).
-4. ב-Vercel מייבאים את המאגר ולוחצים Deploy.
+4. לכניסה עם Google: יוצרים OAuth Client ב-Google Cloud, ומפעילים את Google ב-Supabase תחת Authentication → Sign In / Providers. הסוד נשמר רק ב-Supabase.
+5. ב-Vercel מייבאים את המאגר ולוחצים Deploy.
