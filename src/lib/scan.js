@@ -57,11 +57,37 @@ function cleanValue(key, value) {
 }
 
 /**
+ * תאריכים שהמסמך מראה שהם מאוחרים מהשמורים, למשל אחרי הארכת אחריות. המשתמש מחליט אם לעדכן.
+ * value ריק: כתוב במסמך רק מספר חודשים. לא מחשבים מזה תאריך, כי לא ידוע ממתי ההארכה מתחילה.
+ */
+function findDateUpdates(result, target) {
+  const updates = []
+  for (const key of ['warEnd', 'insEnd']) {
+    const value = cleanValue(key, result[key])
+    if (value && target[key] && value > target[key]) updates.push({ key, current: target[key], value })
+  }
+  const months = Number(result.warrantyMonths)
+  const onlyMonths = months > 0 && !cleanValue('warEnd', result.warEnd) && ['warranty', 'receipt'].includes(result.docType)
+  // אם זה בדיוק התאריך השמור, זו האחריות המקורית ואין מה לשאול
+  if (onlyMonths && target.warEnd && addMonths(target.buyDate, months) !== target.warEnd)
+    updates.unshift({ key: 'warEnd', current: target.warEnd, value: '', months })
+  return updates
+}
+
+// מעדכן תאריך שהמשתמש אישר. מספר החודשים היה של האחריות הקודמת, ולכן נמחק.
+export function setEndDate(target, key, value) {
+  target[key] = value
+  if (key === 'warEnd') delete target.warMonths
+}
+
+/**
  * מכניס את תוצאת הסריקה לתוך target (משנה אותו במקום).
  * paths: המסמכים שנסרקו. overwrite: האם להחליף ערכים שכבר מולאו.
+ * dateUpdates: תאריכים מאוחרים יותר שלא הוחלפו, כדי לשאול עליהם.
  */
 export function applyScan(result, target, paths, overwrite) {
   let filled = 0
+  const keepWarranty = Boolean(target.warEnd) && !overwrite
   for (const key of SCAN_FIELDS) {
     const value = cleanValue(key, result[key])
     if (!value) continue
@@ -73,7 +99,7 @@ export function applyScan(result, target, paths, overwrite) {
 
   const months = Number(result.warrantyMonths)
   if (months > 0) {
-    target.warMonths = months
+    if (!keepWarranty) target.warMonths = months
     if ((!target.warEnd || overwrite) && !result.warEnd && target.buyDate) {
       target.warEnd = addMonths(target.buyDate, months)
       filled++
@@ -112,5 +138,5 @@ export function applyScan(result, target, paths, overwrite) {
     file.kind = kind
     if (kind === 'receipt' && target.store) file.store = target.store
   }
-  return { filled, summary, kindName: DOC_KINDS[kind] }
+  return { filled, summary, kindName: DOC_KINDS[kind], dateUpdates: findDateUpdates(result, target) }
 }
