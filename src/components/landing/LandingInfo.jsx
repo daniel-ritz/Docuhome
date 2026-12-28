@@ -57,7 +57,7 @@ export function LandingFaq() {
 export function LandingEnd() {
   return (
     <>
-      <section className="bg-primary text-on-primary">
+      <section className="landing-end bg-primary text-on-primary">
         <div className="mx-auto flex max-w-[1240px] flex-col items-start gap-xl px-page py-16 lg:flex-row lg:items-end lg:justify-between lg:py-28">
           <h2 className="text-balance font-heading text-display-xl">
             {t('קניתם משהו לבית?')}

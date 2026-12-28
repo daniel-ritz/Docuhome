@@ -8,7 +8,7 @@ import { t } from '../lib/i18n.js'
 export default function MobileHeader() {
   const logout = useLogout()
   return (
-    <header className="ink-panel flex items-center justify-between border-b border-outline-variant bg-surface px-page py-3 lg:hidden">
+    <header className="flex items-center justify-between border-b border-outline-variant bg-surface px-page py-3 lg:hidden">
       <Link to="/">
         <Logo />
       </Link>

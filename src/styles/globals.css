@@ -61,6 +61,8 @@
   --color-on-paper: #13202A;
   --color-shade: #05090C;
   --backdrop: rgb(5 9 12 / 0.7);
+  --color-logo: #4FD8EB;
+  --color-logo-side: #0E7490;
   --browser-bar: #060C10; /* כמו theme-color ב-index.html */
 
   /* הסצנה בתלת מימד. במצב הבהיר מתחלפים רק הבמה, הטבעת והערפל */
@@ -388,106 +390,114 @@ html:has(.landing) { scroll-behavior: smooth; }
 }
 @keyframes landing-reveal { from { transform: translateY(60px) scale(0.95); } }
 
-/* ---------- מצב בהיר ----------
-   הטורקיז הזוהר של המצב הכהה הופך כאן לצבע מלא: משטחים בטורקיז, תפריט בכחול-ירוק עמוק וכרטיסים לבנים.
-   רק הצבעים מתחלפים. כל השאר (גדלים, פינות, מרווחים) משותף לשני המצבים. */
+/* ---------- מצב בהיר: לבן עם זריחה ----------
+   בסיס לבן, מעברי צבע רכים מאפרסק לוורוד וללילך, צללים עדינים וסגול לכפתורים.
+   רק הצבעים והצללים מתחלפים. כל השאר (גדלים, פינות, מרווחים) משותף לשני המצבים. */
 :root[data-theme='light'] {
   color-scheme: light;
-  --color-primary: #00687D;
+  --color-primary: #6A55D9;
   --color-on-primary: #FFFFFF;
-  --color-primary-container: #14B8CF;
-  --color-on-primary-container: #00303B;
-  --color-primary-soft: #C4F1F6;
-  --color-on-primary-soft: #00414F;
+  --color-primary-container: #B9ABF7;
+  --color-on-primary-container: #241D3D;
+  --color-primary-soft: #F0ECFF;
+  --color-on-primary-soft: #4632AB;
 
-  --color-secondary: #2F6470;
+  --color-secondary: #625A7D;
   --color-on-secondary: #FFFFFF;
-  --color-secondary-container: #A5E6EE;
-  --color-on-secondary-container: #00303B;
+  --color-secondary-container: #E2DAFF;
+  --color-on-secondary-container: #4632AB;
 
-  --color-tertiary: #794602;
+  --color-tertiary: #9A4A2A;
   --color-on-tertiary: #FFFFFF;
-  --color-tertiary-container: #FFDCBD;
-  --color-on-tertiary-container: #4A2800;
+  --color-tertiary-container: #FFE3D4;
+  --color-on-tertiary-container: #5C2610;
 
   --color-success: #0F7A3A;
   --color-on-success: #FFFFFF;
-  --color-success-container: #C5F4D5;
+  --color-success-container: #DDF7E6;
   --color-on-success-container: #0A4D25;
   --color-warning: #A84A00;
   --color-on-warning: #FFFFFF;
-  --color-warning-container: #FFE09A;
+  --color-warning-container: #FFF1D6;
   --color-on-warning-container: #6B2E00;
   --color-error: #C0202A;
   --color-on-error: #FFFFFF;
-  --color-error-container: #FFD0CB;
+  --color-error-container: #FFE3E1;
   --color-on-error-container: #86101A;
 
-  --color-background: #E4F8FA;
-  --color-on-background: #06262E;
+  --color-background: #FFFFFF;
+  --color-on-background: #241D3D;
   --color-surface: #FFFFFF;
-  --color-surface-dim: #C3E4E8;
+  --color-surface-dim: #EAE5F6;
   --color-surface-bright: #FFFFFF;
   --color-surface-container-lowest: #FFFFFF;
-  --color-surface-container-low: #E4F6F8;
-  --color-surface-container: #D3EDF0;
-  --color-surface-container-high: #BFE3E8;
-  --color-surface-container-highest: #A3D1D8;
-  --color-on-surface: #06262E;
-  --color-surface-variant: #D3EDF0;
-  --color-on-surface-variant: #3A5A63;
-  --color-outline: #55747D;
-  --color-outline-variant: #B5DCE2;
-  --color-inverse-surface: #00303B;
-  --color-inverse-on-surface: #E6FAFC;
-  --color-inverse-primary: #4FD8EB;
+  --color-surface-container-low: #FDFCFF;
+  --color-surface-container: #F5F2FB;
+  --color-surface-container-high: #EAE5F6;
+  --color-surface-container-highest: #D9D1EC;
+  --color-on-surface: #241D3D;
+  --color-surface-variant: #F5F2FB;
+  --color-on-surface-variant: #625A7D;
+  --color-outline: #756D8F;
+  --color-outline-variant: #DDD5EE;
+  --color-inverse-surface: #241D3D;
+  --color-inverse-on-surface: #FFFFFF;
+  --color-inverse-primary: #B9ABF7;
 
-  --color-paper: #FFF3D6; /* נייר בגוון שמנת, כדי שיבלוט על לבן ועל טורקיז */
-  --color-on-paper: #06262E;
-  --color-shade: #6FA9B3;
-  --backdrop: rgb(0 48 59 / 0.6);
-  --browser-bar: #00303B;
-  --glow: 0 0 0 2px var(--color-primary-container), 0 16px 28px -14px rgb(0 48 59 / 0.45);
+  --color-paper: #FFF1EA;
+  --color-on-paper: #241D3D;
+  --color-shade: #CDC3E3;
+  --color-logo: #0E7490;
+  --color-logo-side: #14B8CF;
+  --backdrop: rgb(36 29 61 / 0.4);
+  --browser-bar: #FFFFFF; /* כמו theme-color ב-index.html */
 
-  --scene-rim: #FFFFFF;
-  --scene-stage: #00566A;
-  --scene-fog: #4FD8EB;
-}
-/* התפריט והפס העליון: כחול-ירוק עמוק גם במצב הבהיר */
-:root[data-theme='light'] .ink-panel {
-  --color-surface: #00303B;
-  --color-surface-container: #0A4552;
-  --color-primary: #4FD8EB;
-  --color-on-primary: #00232C;
-  --color-primary-soft: #4FD8EB;
-  --color-on-primary-soft: #00232C;
-  --color-on-surface: #FFFFFF;
-  --color-on-surface-variant: #B4DBE2;
-  --color-outline: #8FC0C9;
-  --color-outline-variant: #14505E;
-}
-/* משטחי הטורקיז: הטקסט עליהם כהה יותר, כדי שיהיה קריא */
-:root[data-theme='light'] :is(.login-bg, .landing-hero, .hero-tile) {
-  --color-primary: #004B5A;
-  --color-on-primary-soft: #00303B;
-  --color-on-surface-variant: #123F49;
-  --color-surface-container: #DDF7FA;
+  /* הזריחה: אפרסק, ורוד, לילך */
+  --sunrise-peach: #FFE3D4;
+  --sunrise-pink: #FFDDE8;
+  --sunrise-lilac: #E4DCFF;
+  --sunrise: linear-gradient(120deg, var(--sunrise-peach), var(--sunrise-pink) 50%, var(--sunrise-lilac));
+  --shadow-card: 0 1px 2px rgb(106 85 217 / 0.12), 0 14px 32px -20px rgb(106 85 217 / 0.35);
+  --glow: 0 0 0 1.5px var(--color-primary-container), 0 22px 40px -18px rgb(106 85 217 / 0.35);
+
+  --scene-paper: #FFFFFF;
+  --scene-metal: #FFFFFF;
+  --scene-gloss: #4B4170;
+  --scene-accent: #FFB3C1;
+  --scene-on-accent: #241D3D;
+  --scene-deep: #A894F5;
+  --scene-stage: #FFF1F0;
+  --scene-rim: #C9BBFF;
+  --scene-fog: #FFFFFF;
 }
 :root[data-theme='light'] :is(.login-bg, .landing-hero) {
-  background: radial-gradient(70% 60% at 50% 60%, #B5F2FA, transparent 75%), #4FD8EB;
-}
-:root[data-theme='light'] .hero-tile {
-  background: radial-gradient(120% 120% at 100% 0%, #A5F0FA, transparent 60%), #4FD8EB;
-}
-:root[data-theme='light'] .landing-panel {
-  background: radial-gradient(90% 90% at 100% 0%, #4FD8EB, transparent 75%), #A9EAF3;
+  --color-surface-container: #FFFFFF;
+  background:
+    radial-gradient(max(60vw, 420px) max(44vw, 380px) at 0% 0%, var(--sunrise-peach), transparent 70%),
+    radial-gradient(max(55vw, 420px) max(50vw, 420px) at 30% 100%, var(--sunrise-pink), transparent 70%),
+    radial-gradient(max(60vw, 460px) max(50vw, 460px) at 62% 40%, var(--sunrise-lilac), transparent 70%),
+    var(--color-background);
 }
 :root[data-theme='light'] .app-bg {
   background:
-    radial-gradient(900px 520px at 100% -8%, #8FE6F2, transparent 70%),
-    radial-gradient(760px 560px at 0% 108%, #B0EDF5, transparent 70%);
+    radial-gradient(900px 420px at 100% -8%, var(--sunrise-lilac), transparent 70%),
+    radial-gradient(900px 400px at 30% -10%, var(--sunrise-peach), transparent 70%);
 }
-:root[data-theme='light'] .card-media {
-  background: radial-gradient(70% 70% at 50% 35%, #FFFFFF, transparent 75%), linear-gradient(160deg, #8FE6F2, #C4F1F6);
+:root[data-theme='light'] .hero-tile { background: var(--sunrise); border-color: transparent; }
+:root[data-theme='light'] .landing-panel { background: var(--sunrise); }
+:root[data-theme='light'] .card-media { background: linear-gradient(160deg, #FFEDE6, #F8E6F4 50%, #EBE5FF); }
+:root[data-theme='light'] .media-stage { border-color: var(--color-primary-container); }
+/* כרטיסים לבנים צפים מעל הרקע */
+:root[data-theme='light'] :is(.rounded-xl, .lift).border:not(.lift:hover) { box-shadow: var(--shadow-card); }
+:root[data-theme='light'] .glass > * {
+  background: color-mix(in srgb, var(--color-surface) 78%, transparent);
+  box-shadow: 0 30px 70px -30px rgb(106 85 217 / 0.35);
 }
-:root[data-theme='light'] .landing-header { background: color-mix(in srgb, #FFFFFF 90%, transparent); }
+/* דף הנחיתה: גם הקטעים שהפוכים במצב הכהה נשארים כאן בהירים */
+:root[data-theme='light'] .landing {
+  --color-inverse-surface: #F5F1FF;
+  --color-inverse-on-surface: #241D3D;
+  --color-inverse-primary: #6A55D9;
+}
+:root[data-theme='light'] .landing-end { background: var(--sunrise); color: var(--color-on-surface); }
+:root[data-theme='light'] .landing-end a { background: var(--color-primary); color: var(--color-on-primary); }

@@ -42,25 +42,28 @@
 
 הרשימה המלאה נמצאת ב-`globals.css`. צבע שמתחיל ב-`on-` הוא צבע הטקסט שמונח על הצבע בעל אותו שם.
 
-## מצב בהיר
-הטורקיז שזוהר במצב הכהה הופך לצבע מלא. לא רקע לבן: משטחים בטורקיז, תפריט בכחול-ירוק עמוק, כרטיסים לבנים וקבלות בגוון שמנת. אותם משתנים מקבלים ערכים אחרים בסוף `globals.css`, תחת `data-theme='light'`.
+## מצב בהיר: "לבן עם זריחה"
+נבחר ב-28/12/2026. בסיס לבן עם תפריט לבן, מעברי צבע רכים מאפרסק לוורוד וללילך, צללים עדינים, וסגול לכפתורים. בלי משטחים גדולים בצבע חזק. אותם משתנים מקבלים ערכים אחרים בסוף `globals.css`, תחת `data-theme='light'`.
 
 | משתנה | ערך במצב הבהיר |
 |---|---|
-| `--color-primary` | `#00687D` |
-| `--color-primary-container` | `#14B8CF` |
-| `--color-primary-soft` | `#C4F1F6` |
-| `--color-background` | `#E4F8FA` |
-| `--color-surface-container-low` | `#E4F6F8` |
-| `--color-surface` | `#FFFFFF` |
-| `--color-on-surface` | `#06262E` |
-| `--color-inverse-surface` | `#00303B` |
+| `--color-primary` | `#6A55D9` |
+| `--color-primary-container` | `#B9ABF7` |
+| `--color-primary-soft` | `#F0ECFF` |
+| `--color-background`, `--color-surface` | `#FFFFFF` |
+| `--color-surface-container-low` | `#FDFCFF` |
+| `--color-surface-container` | `#F5F2FB` |
+| `--color-on-surface` | `#241D3D` |
+| `--color-on-surface-variant` | `#625A7D` |
+| `--color-outline-variant` | `#DDD5EE` |
 | `--color-success` / `--color-warning` / `--color-error` | `#0F7A3A` / `#A84A00` / `#C0202A` |
-| `--color-paper` | `#FFF3D6` |
+| `--color-paper` | `#FFF1EA` |
+| `--sunrise` | מעבר מ-`#FFE3D4` דרך `#FFDDE8` ל-`#E4DCFF` |
+| `--shadow-card` | צל סגלגל רך מתחת לכרטיסים |
 
-- `ink-panel`: תפריט הצד והפס העליון נשארים כהים (`#00303B`) גם במצב הבהיר.
-- מסך הכניסה, ראש דף הנחיתה וכרטיס השווי: טורקיז מלא `#4FD8EB` עם טקסט כהה.
-- הסצנה בתלת מימד לוקחת צבעים מ-`--scene-*`.
+- הזריחה מופיעה ברקע מסך הכניסה וראש דף הנחיתה, בכרטיס השווי ובמסגרות של דף הנחיתה.
+- הלוגו נשאר בצבעי הטורקיז שלו (`--color-logo`, `--color-logo-side`).
+- הסצנה בתלת מימד לוקחת צבעים מ-`--scene-*`, ובמצב הבהיר המכשירים לבנים.
 
 ## פונטים
 | משתנה | פונט | שימוש |

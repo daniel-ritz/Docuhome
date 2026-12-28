@@ -18,7 +18,7 @@ export default function Sidebar() {
   const name = displayName || t('המשתמש שלי')
 
   return (
-    <aside className="ink-panel sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-e border-outline-variant bg-surface p-lg lg:flex">
+    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-e border-outline-variant bg-surface p-lg lg:flex">
       <div className="flex flex-col gap-xl">
         <Link to="/" className="px-sm">
           <Logo />
