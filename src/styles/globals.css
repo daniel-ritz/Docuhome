@@ -273,6 +273,8 @@ dialog::backdrop {
 }
 body {
   background: var(--color-surface-container-low);
+  /* במסך מלא בטלפון: התוכן לא נכנס מתחת לשעון, למגרעת המצלמה ולפינות */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }
 .app-bg {
   background:

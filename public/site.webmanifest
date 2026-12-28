@@ -7,7 +7,7 @@
   "id": "/",
   "start_url": "/login",
   "scope": "/",
-  "display": "minimal-ui",
+  "display": "standalone",
   "background_color": "#060C10",
   "theme_color": "#060C10",
   "icons": [

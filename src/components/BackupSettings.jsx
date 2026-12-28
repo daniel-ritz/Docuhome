@@ -10,12 +10,22 @@ export default function BackupSettings() {
   const time = lastSync?.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })
 
   // קובץ גיבוי עם כל פרטי המוצרים. התמונות והמסמכים עצמם נשארים בענן.
-  const downloadBackup = () => {
+  const downloadBackup = async () => {
     const data = JSON.stringify({ exported: new Date().toISOString(), items }, null, 1)
-    const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }))
+    const name = `docuhome-backup-${toIsoDate(today())}.json`
+    // באפליקציה במסך מלא אין כפתור חזרה של הדפדפן, אז שומרים דרך חלון השיתוף של הטלפון
+    const file = new File([data], name, { type: 'application/json' })
+    if (window.matchMedia('(display-mode: standalone)').matches && navigator.canShare?.({ files: [file] })) {
+      try {
+        return await navigator.share({ files: [file] })
+      } catch (error) {
+        if (error.name === 'AbortError') return
+      }
+    }
+    const url = URL.createObjectURL(file)
     const link = document.createElement('a')
     link.href = url
-    link.download = `docuhome-backup-${toIsoDate(today())}.json`
+    link.download = name
     link.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
     toast('קובץ הגיבוי ירד למכשיר')
