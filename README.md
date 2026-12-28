@@ -51,4 +51,5 @@ npm run dev
 2. מעלים את הפונקציה `supabase/functions/scan` ומגדירים סוד בשם `GEMINI_API_KEY`.
 3. לתזכורות במייל: מעלים את `supabase/functions/reminders` עם Verify JWT כבוי, מגדירים את הסודות `GMAIL_USER` ו-`GMAIL_APP_PASSWORD` (סיסמת אפליקציה של Google), ומריצים את `supabase/reminders.sql`. בפרויקט אחר מחליפים בקובץ את כתובת הפרויקט.
 4. לפרויקט Supabase אחר מגדירים `VITE_SUPABASE_URL` ו-`VITE_SUPABASE_KEY` (המפתח הציבורי).
-5. ב-Vercel מייבאים את המאגר ולוחצים Deploy.
+5. לכניסה עם Google: יוצרים OAuth Client ב-Google Cloud, ומפעילים את Google ב-Supabase תחת Authentication → Sign In / Providers. הסוד נשמר רק ב-Supabase.
+6. ב-Vercel מייבאים את המאגר ולוחצים Deploy.
