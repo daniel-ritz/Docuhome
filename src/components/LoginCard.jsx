@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
+import { rememberAccount } from '../lib/returning.js'
 import { supabase } from '../lib/supabase.js'
 import { authErrorText, passkeyErrorText, passkeysSupported } from '../lib/authErrors.js'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -72,6 +73,7 @@ export default function LoginCard({ emailRef }) {
         options: { data: { full_name: fullName.trim() }, emailRedirectTo: homeUrl },
       })
       if (error) return showError(authErrorText(error))
+      rememberAccount()
       if (!data.session) {
         setMode('login')
         showInfo('שלחנו לך אימייל אישור. לחצו על הקישור שבו ואז התחברו.')

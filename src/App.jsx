@@ -40,7 +40,7 @@ export default function App() {
           <Route path="/phone-login" element={<PhoneLoginPage />} />
           <Route path="/phone-capture" element={<PhoneCapturePage />} />
 
-          {/* דף הנחיתה. פתוח לכולם, בלי חשבון. */}
+          {/* דף הנחיתה, תמיד. בדף הבית הוא מוצג רק למבקר חדש (RequireAuth). */}
           <Route
             path="/welcome"
             element={

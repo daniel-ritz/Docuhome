@@ -9,7 +9,7 @@
 ## מסכים
 | מסך | כתובת | קובץ |
 |---|---|---|
-| דף נחיתה | `/welcome` | `src/pages/LandingPage.jsx` |
+| דף נחיתה | `/` למבקר חדש, `/welcome` תמיד | `src/pages/LandingPage.jsx` |
 | כניסה והרשמה | `/login` | `src/pages/LoginPage.jsx` |
 | לוח בקרה | `/` | `src/pages/DashboardPage.jsx` |
 | הוספת מוצר | `/add` | `src/pages/AddProductPage.jsx` |
