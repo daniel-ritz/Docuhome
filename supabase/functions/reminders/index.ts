@@ -46,18 +46,20 @@ const date = (iso: string) => iso.split("-").reverse().join("/");
 const title = (i: Item) => `${i.kind === "warranty" ? "האחריות" : "הביטוח"} על ${clean(i.name, 80) || "מוצר ללא שם"}`;
 const ends = (i: Item) => `${i.kind === "warranty" ? "מסתיימת" : "מסתיים"} ${when(i.days)}`;
 
+// Spam filters are wary of a new sender and of links to free hosting (vercel.app), so the email stays
+// plain: calm wording, and one link whose full address is visible.
 function buildEmail(person: Person) {
   const { items } = person;
   const name = clean(person.name, 40);
   const hello = name ? `שלום ${name},` : "שלום,";
   const intro = items.length === 1
-    ? "רצינו להזכיר לך לפני שיהיה מאוחר:"
-    : "רצינו להזכיר לך כמה תאריכים שמתקרבים:";
-  const tip = "אם משהו במוצר לא עובד כמו שצריך, זה הזמן לפנות לשירות.";
-  const why = "המייל נשלח כי בחשבון שלך ב-DocuHome מופעלות תזכורות במייל. אפשר לכבות אותן או לשנות כמה ימים מראש בעמוד התזכורות:";
+    ? "זו תזכורת על תאריך ששמור בחשבון שלך ב-DocuHome:"
+    : "זו תזכורת על תאריכים ששמורים בחשבון שלך ב-DocuHome:";
+  const tip = "אם משהו במוצר לא עובד כמו שצריך, כדאי לפנות לשירות לפני שהתוקף מסתיים.";
+  const why = "המייל נשלח כי בחשבון שלך ב-DocuHome מופעלות תזכורות במייל. אפשר לכבות אותן או לשנות כמה ימים מראש בעמוד התזכורות באתר:";
   const rows = items.map((i) => `
     <tr><td style="padding:14px 16px;border:1px solid #d5dbe5;border-radius:10px;background:#f6f8fb">
-      <a href="${SITE}/product/${encodeURIComponent(i.item_id)}" style="color:#0b1433;font-size:17px;font-weight:bold;text-decoration:none">${escape(title(i))}</a>
+      <div style="font-size:17px;font-weight:bold">${escape(title(i))}</div>
       <div style="color:#444c5e;font-size:15px;padding-top:4px">${ends(i)}, ב-${date(i.end_date)}</div>
     </td></tr><tr><td style="height:10px"></td></tr>`).join("");
   return {
@@ -71,7 +73,7 @@ function buildEmail(person: Person) {
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" dir="rtl">${rows}</table>
   <p style="font-size:16px;margin:8px 0 20px">${tip}</p>
   <p style="font-size:13px;color:#5b6375;margin:0;border-top:1px solid #d5dbe5;padding-top:14px">${why}
-    <a href="${SITE}/reminders" style="color:#0b5cad">לעמוד התזכורות</a></p>
+    <a href="${SITE}/reminders" style="color:#0b5cad">${SITE}/reminders</a></p>
 </div></body></html>`,
   };
 }

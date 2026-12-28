@@ -59,8 +59,8 @@ export default function NotificationForm() {
           </select>
         </label>
         <p className="break-words text-label-sm text-on-surface-variant">
-          נשלח מייל אחד לפני כל תאריך סיום של אחריות או ביטוח, לכתובת שאיתה נכנסים לאתר: <bdi>{user?.email}</bdi>. התראות
-          לטלפון עדיין לא נשלחות.
+          נשלח מייל אחד לפני כל תאריך סיום של אחריות או ביטוח, לכתובת שאיתה נכנסים לאתר: <bdi>{user?.email}</bdi>. אם
+          המייל לא הגיע, חפשו אותו בתיקיית הספאם וסמנו "לא ספאם". התראות לטלפון עדיין לא נשלחות.
         </p>
         <Button type="submit" className="w-full">
           שמירת העדפות
