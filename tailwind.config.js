@@ -50,6 +50,9 @@ const colors = [
 
 // שם הסגנון: [ריווח אותיות, משקל]
 const textStyles = {
+  'display-xl': ['-0.02em', '700'],
+  'display-md': ['-0.5px', '700'],
+  lead: ['0px', '400'],
   'display-lg': ['-0.5px', '700'],
   'display-lg-mobile': ['-0.25px', '700'],
   'headline-lg': ['-0.25px', '700'],

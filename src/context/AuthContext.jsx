@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { rememberAccount } from '../lib/returning.js'
 import { supabase } from '../lib/supabase.js'
 
 const AuthContext = createContext(null)
@@ -17,6 +18,8 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      // מי שיש לו חשבון לא יראה שוב את דף הנחיתה, גם אחרי שהכניסה נסגרת
+      if (session?.user || emailLink) rememberAccount()
       if (event === 'INITIAL_SESSION') {
         setBooting(false)
         // האתר תמיד נפתח במסך הכניסה: כניסה מביקור קודם נסגרת במכשיר הזה

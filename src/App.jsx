@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import AppLayout from './components/AppLayout.jsx'
 import RequireAuth from './components/RequireAuth.jsx'
@@ -15,6 +16,8 @@ import ProductPage from './pages/ProductPage.jsx'
 import RemindersPage from './pages/RemindersPage.jsx'
 import ScanPage from './pages/ScanPage.jsx'
 import SettingsPage from './pages/SettingsPage.jsx'
+
+const LandingPage = lazy(() => import('./pages/LandingPage.jsx'))
 
 function AccountProviders() {
   return (
@@ -36,6 +39,16 @@ export default function App() {
           {/* דפים שנפתחים בטלפון מסריקת QR. הם לא נוגעים בחשבון שמחובר בטלפון. */}
           <Route path="/phone-login" element={<PhoneLoginPage />} />
           <Route path="/phone-capture" element={<PhoneCapturePage />} />
+
+          {/* דף הנחיתה, תמיד. בדף הבית הוא מוצג רק למבקר חדש (RequireAuth). */}
+          <Route
+            path="/welcome"
+            element={
+              <Suspense fallback={null}>
+                <LandingPage />
+              </Suspense>
+            }
+          />
 
           <Route element={<AccountProviders />}>
             <Route path="/login" element={<LoginPage />} />
