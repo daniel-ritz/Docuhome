@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n.js'
 // הלוגו: דף עם פינה מקופלת שהוא גם בית. אותו סמל נמצא גם ב-public/favicon.svg וב-public/apple-touch-icon.png
 export function LogoMark({ className = 'h-10 w-auto' }) {
   return (
@@ -25,8 +26,8 @@ export default function Logo() {
       <LogoMark />
       <span className="flex flex-col items-start gap-1.5">
         <Wordmark />
-        <span dir="rtl" className="text-label-sm text-on-surface-variant">
-          ניהול מסמכי הבית
+        <span dir="auto" className="text-label-sm text-on-surface-variant">
+          {t('ניהול מסמכי הבית')}
         </span>
       </span>
     </span>

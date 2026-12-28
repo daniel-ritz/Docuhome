@@ -1,6 +1,7 @@
 import { useLocation } from 'react-router-dom'
 import { useData } from '../context/DataContext.jsx'
 import { countAlerts } from '../lib/products.js'
+import { t } from '../lib/i18n.js'
 
 const LINKS = [
   { to: '/', icon: 'grid_view', text: 'לוח בקרה', short: 'בית' },
@@ -15,5 +16,5 @@ export function useNavigation() {
   const { items, soonDays } = useData()
   const active = pathname.startsWith('/product/') || pathname === '/documents' ? '/' : pathname
   const alerts = countAlerts(items, soonDays)
-  return LINKS.map((link) => ({ ...link, active: link.to === active, count: link.to === '/reminders' ? alerts : 0 }))
+  return LINKS.map((link) => ({ ...link, text: t(link.text), short: t(link.short), active: link.to === active, count: link.to === '/reminders' ? alerts : 0 }))
 }

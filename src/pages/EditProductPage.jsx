@@ -5,12 +5,13 @@ import ProductNotFound from '../components/ProductNotFound.jsx'
 import { useData } from '../context/DataContext.jsx'
 import { useProductForm } from '../hooks/useProductForm.js'
 import { emptyProduct } from '../lib/products.js'
+import { t } from '../lib/i18n.js'
 
 function EditForm({ product }) {
   const form = useProductForm(() => ({ ...emptyProduct(), ...structuredClone(product) }))
   return (
     <>
-      <PageHeader className="max-w-4xl" title="עריכת מוצר" subtitle="עדכנו את הפרטים ושמרו." />
+      <PageHeader className="max-w-4xl" title={t('עריכת מוצר')} subtitle={t('עדכנו את הפרטים ושמרו.')} />
       <ProductForm form={form} cancelTo={`/product/${product.id}`} />
     </>
   )

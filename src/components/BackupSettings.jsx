@@ -3,6 +3,7 @@ import { useToast } from '../context/ToastContext.jsx'
 import { toIsoDate, today } from '../lib/dates.js'
 import Button from './Button.jsx'
 import SettingsSection from './SettingsSection.jsx'
+import { t } from '../lib/i18n.js'
 
 export default function BackupSettings() {
   const { items, lastSync } = useData()
@@ -28,17 +29,23 @@ export default function BackupSettings() {
     link.download = name
     link.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
-    toast('קובץ הגיבוי ירד למכשיר')
+    toast(t('קובץ הגיבוי ירד למכשיר'))
   }
 
   return (
     <SettingsSection
       icon="cloud_done"
-      title="גיבוי אוטומטי לענן"
-      subtitle={`כל הקבלות ותעודות האחריות נשמרות אוטומטית בענן.${time ? ` סנכרון אחרון: היום ב-${time}.` : ''} הקובץ כולל את פרטי המוצרים, בלי התמונות.`}
+      title={t('גיבוי אוטומטי לענן')}
+      subtitle={[
+        t('כל הקבלות ותעודות האחריות נשמרות אוטומטית בענן.'),
+        time && t('סנכרון אחרון: היום ב-{time}.', { time }),
+        t('הקובץ כולל את פרטי המוצרים, בלי התמונות.'),
+      ]
+        .filter(Boolean)
+        .join(' ')}
       action={
         <Button variant="secondary" icon="download" iconSize={18} iconClass="text-primary" onClick={downloadBackup}>
-          הורדת קובץ גיבוי
+          {t('הורדת קובץ גיבוי')}
         </Button>
       }
     />

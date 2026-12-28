@@ -1,9 +1,11 @@
 import { lazy, Suspense, useRef } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import Icon from '../components/Icon.jsx'
+import LanguageButton from '../components/LanguageButton.jsx'
 import LoginCard from '../components/LoginCard.jsx'
 import Logo from '../components/Logo.jsx'
 import { useData } from '../context/DataContext.jsx'
+import { rich, t } from '../lib/i18n.js'
 
 const LoginScene = lazy(() => import('../components/LoginScene.jsx'))
 
@@ -22,7 +24,7 @@ export default function LoginPage() {
   return (
     <div className="login-bg relative flex min-h-screen flex-col overflow-hidden">
       {/* הסצנה בתלת מימד: ברקע במחשב, ובראש העמוד בנייד */}
-      <div className="pointer-events-none absolute inset-x-0 top-16 h-[46vh] lg:pointer-events-auto lg:inset-y-0 lg:left-0 lg:right-auto lg:top-0 lg:h-auto lg:w-[62%]">
+      <div className="pointer-events-none absolute inset-x-0 top-16 h-[46vh] lg:pointer-events-auto lg:inset-y-0 lg:end-0 lg:start-auto lg:top-0 lg:h-auto lg:w-[62%]">
         <Suspense fallback={<div className="scene-fallback h-full w-full" />}>
           <LoginScene />
         </Suspense>
@@ -32,13 +34,14 @@ export default function LoginPage() {
         <div className="mx-auto flex h-20 max-w-[1440px] items-center justify-between gap-md px-page">
           <Logo />
           <div className="flex items-center gap-md">
-            <span className="hidden text-body-md text-on-surface-variant sm:inline">כבר יש לכם חשבון?</span>
+            <LanguageButton />
+            <span className="hidden text-body-md text-on-surface-variant sm:inline">{t('כבר יש לכם חשבון?')}</span>
             <button
               type="button"
               onClick={() => emailRef.current.focus()}
               className="py-3 text-label-lg text-primary hover:underline"
             >
-              כניסה מהירה
+              {t('כניסה מהירה')}
             </button>
           </div>
         </div>
@@ -49,13 +52,13 @@ export default function LoginPage() {
           <div className="flex flex-col gap-3">
             <span className="enter-up inline-flex w-fit items-center gap-sm rounded-full border border-outline-variant bg-surface-container px-3 py-1 text-label-md text-primary">
               <Icon name="auto_awesome" size={16} />
-              סריקה חכמה עם AI
+              {t('סריקה חכמה עם AI')}
             </span>
             <h1 className="enter-up text-balance font-heading text-display-lg-mobile text-on-surface lg:text-display-lg">
-              כל מסמכי הבית <span className="text-gradient">במקום אחד</span>
+              {rich('כל מסמכי הבית {highlight}', { highlight: <span className="text-gradient">{t('במקום אחד')}</span> })}
             </h1>
             <p className="enter-up text-pretty text-body-lg text-on-surface-variant">
-              קבלות, תעודות אחריות, פוליסות ותיקונים למוצרי החשמל והריהוט. תזכורת לפני שהאחריות נגמרת.
+              {t('קבלות, תעודות אחריות, פוליסות ותיקונים למוצרי החשמל והריהוט. תזכורת לפני שהאחריות נגמרת.')}
             </p>
           </div>
           <div className="glass enter-up rounded-xl">
@@ -63,9 +66,9 @@ export default function LoginPage() {
           </div>
           <ul className="flex flex-wrap gap-sm">
             {FEATURES.map((f) => (
-              <li key={f.icon} title={f.text} className="flex items-center gap-sm rounded-full border border-outline-variant bg-surface-container px-3 py-1.5 text-label-md text-on-surface-variant">
+              <li key={f.icon} title={t(f.text)} className="flex items-center gap-sm rounded-full border border-outline-variant bg-surface-container px-3 py-1.5 text-label-md text-on-surface-variant">
                 <Icon name={f.icon} size={16} className="text-primary" />
-                {f.title}
+                {t(f.title)}
               </li>
             ))}
           </ul>

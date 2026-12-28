@@ -3,6 +3,7 @@ import { usePhoneCapture } from '../hooks/usePhoneCapture.js'
 import { IconBadge } from './Card.jsx'
 import Dialog from './Dialog.jsx'
 import Icon from './Icon.jsx'
+import { t } from '../lib/i18n.js'
 
 function Option({ icon, title, text, onClick }) {
   return (
@@ -27,7 +28,7 @@ function PhoneCapture({ photo, onPhotos }) {
       {svg ? (
         <div
           role="img"
-          aria-label="קוד QR לצילום בטלפון"
+          aria-label={t('קוד QR לצילום בטלפון')}
           className="h-[200px] w-[200px] rounded-md border border-outline-variant bg-surface p-sm"
           dangerouslySetInnerHTML={{ __html: svg }}
         />
@@ -36,10 +37,10 @@ function PhoneCapture({ photo, onPhotos }) {
           <Icon name="qr_code_2" size={32} />
         </div>
       )}
-      <ol className="flex list-decimal flex-col gap-xs pr-5 text-right text-body-md text-on-surface-variant">
-        <li>סורקים את הקוד עם המצלמה של הטלפון</li>
-        <li>{photo ? 'מצלמים את המוצר' : 'מצלמים את המסמך'}</li>
-        <li>{photo ? 'התמונה מופיעה כאן לבד' : 'התמונה מופיעה כאן לבד וה-AI ממלא את הפרטים'}</li>
+      <ol className="flex list-decimal flex-col gap-xs ps-5 text-start text-body-md text-on-surface-variant">
+        <li>{t('סורקים את הקוד עם המצלמה של הטלפון')}</li>
+        <li>{photo ? t('מצלמים את המוצר') : t('מצלמים את המסמך')}</li>
+        <li>{photo ? t('התמונה מופיעה כאן לבד') : t('התמונה מופיעה כאן לבד וה-AI ממלא את הפרטים')}</li>
       </ol>
       <p className={`text-label-md ${status.ok ? 'text-primary' : 'text-error'}`} aria-live="polite">
         {status.text}
@@ -52,16 +53,16 @@ function PhoneCapture({ photo, onPhotos }) {
 export default function UploadDialog({ photo, onComputer, onPhotos, onClose }) {
   const [phone, setPhone] = useState(false)
   return (
-    <Dialog title={phone ? 'צילום בטלפון' : photo ? 'איך להוסיף את התמונה?' : 'איך להוסיף את המסמך?'} onClose={onClose}>
+    <Dialog title={phone ? t('צילום בטלפון') : photo ? t('איך להוסיף את התמונה?') : t('איך להוסיף את המסמך?')} onClose={onClose}>
       {phone ? (
         <PhoneCapture photo={photo} onPhotos={onPhotos} />
       ) : (
         <div className="flex gap-md">
-          <Option icon="upload_file" title="העלאה מהמחשב" text={photo ? 'תמונה ששמורה במחשב' : 'תמונה או PDF ששמורים במחשב'} onClick={onComputer} />
+          <Option icon="upload_file" title={t('העלאה מהמחשב')} text={photo ? t('תמונה ששמורה במחשב') : t('תמונה או PDF ששמורים במחשב')} onClick={onComputer} />
           <Option
             icon="photo_camera"
-            title="צילום בטלפון"
-            text="סורקים קוד, מצלמים, והתמונה עולה לכאן לבד"
+            title={t('צילום בטלפון')}
+            text={t('סורקים קוד, מצלמים, והתמונה עולה לכאן לבד')}
             onClick={() => setPhone(true)}
           />
         </div>

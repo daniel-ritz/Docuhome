@@ -4,7 +4,9 @@ import { useToast } from '../context/ToastContext.jsx'
 import Dialog from './Dialog.jsx'
 import { inputClass, Label, TextField } from './Field.jsx'
 import Icon from './Icon.jsx'
+import { rich, t } from '../lib/i18n.js'
 
+// נשמרים במוצר בעברית, ומתורגמים רק בתצוגה
 const ROLES = ['טכנאי', 'שירות יבואן רשמי', 'ספק / חנות', 'ביטוח']
 
 function ContactCard({ contact, onRemove }) {
@@ -12,8 +14,8 @@ function ContactCard({ contact, onRemove }) {
     <div className="flex min-w-0 flex-col justify-between gap-3 rounded-lg border border-outline-variant bg-surface-container-low p-5">
       <div className="flex flex-col gap-xs">
         <div className="flex items-start justify-between gap-sm">
-          <span className="text-label-md text-primary">{contact.role || 'איש קשר'}</span>
-          <button type="button" onClick={onRemove} aria-label="מחיקת איש קשר" className="-m-3 flex h-11 w-11 shrink-0 items-center justify-center text-outline hover:text-error">
+          <span className="text-label-md text-primary">{t(contact.role || 'איש קשר')}</span>
+          <button type="button" onClick={onRemove} aria-label={t('מחיקת איש קשר')} className="-m-3 flex h-11 w-11 shrink-0 items-center justify-center text-outline hover:text-error">
             <Icon name="close" size={16} />
           </button>
         </div>
@@ -44,7 +46,7 @@ export default function ContactsPanel({ product }) {
       await updateItem(product.id, fn)
       toast(message)
     } catch {
-      toast('השמירה נכשלה')
+      toast(t('השמירה נכשלה'))
     }
   }
 
@@ -54,17 +56,17 @@ export default function ContactsPanel({ product }) {
     change((p) => {
       const index = (p.contacts || []).findIndex((c) => JSON.stringify(c) === target)
       if (index >= 0) p.contacts.splice(index, 1)
-    }, 'איש הקשר נמחק')
+    }, t('איש הקשר נמחק'))
   }
 
   const add = (form) => {
     const value = (name) => String(form.get(name)).trim()
     const contact = { role: value('role'), name: value('name'), phone: value('phone'), detail: value('detail') }
-    if (!contact.name && !contact.phone) return toast('צריך לכתוב שם או טלפון')
+    if (!contact.name && !contact.phone) return toast(t('צריך לכתוב שם או טלפון'))
     setAdding(false)
     change((p) => {
       p.contacts = [...(p.contacts || []), contact]
-    }, 'איש הקשר נשמר')
+    }, t('איש הקשר נשמר'))
   }
 
   return (
@@ -82,28 +84,30 @@ export default function ContactsPanel({ product }) {
         className="flex min-h-[140px] flex-col items-center justify-center gap-sm rounded-lg border-2 border-dashed border-outline-variant p-5 text-primary hover:border-primary"
       >
         <Icon name="person_add" size={24} />
-        <span className="text-label-lg">הוספת טכנאי או שירות</span>
+        <span className="text-label-lg">{t('הוספת טכנאי או שירות')}</span>
       </button>
       {removing && (
-        <Dialog title="מחיקת איש קשר" okText="כן, למחוק" danger onClose={() => setRemoving(null)} onSubmit={remove}>
+        <Dialog title={t('מחיקת איש קשר')} okText={t('כן, למחוק')} danger onClose={() => setRemoving(null)} onSubmit={remove}>
           <p className="text-body-lg">
-            למחוק את <strong>{removing.name || removing.phone}</strong> מאנשי הקשר של המוצר?
+            {rich('למחוק את {name} מאנשי הקשר של המוצר?', { name: <strong>{removing.name || removing.phone}</strong> })}
           </p>
         </Dialog>
       )}
       {adding && (
-        <Dialog title="הוספת טכנאי או שירות" okText="שמירה" onClose={() => setAdding(false)} onSubmit={add}>
+        <Dialog title={t('הוספת טכנאי או שירות')} okText={t('שמירה')} onClose={() => setAdding(false)} onSubmit={add}>
           <label className="flex flex-col gap-1.5">
-            <Label>סוג</Label>
+            <Label>{t('סוג')}</Label>
             <select name="role" className={inputClass()}>
               {ROLES.map((role) => (
-                <option key={role}>{role}</option>
+                <option key={role} value={role}>
+                  {t(role)}
+                </option>
               ))}
             </select>
           </label>
-          <TextField label="שם" name="name" />
-          <TextField label="טלפון" name="phone" type="tel" />
-          <TextField label="הערה (שעות פעילות, תחום)" name="detail" />
+          <TextField label={t('שם')} name="name" />
+          <TextField label={t('טלפון')} name="phone" type="tel" />
+          <TextField label={t('הערה (שעות פעילות, תחום)')} name="detail" />
         </Dialog>
       )}
     </div>

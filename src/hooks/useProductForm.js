@@ -5,6 +5,7 @@ import { useToast } from '../context/ToastContext.jsx'
 import { draftToProduct, isImage } from '../lib/products.js'
 import { applyScan, scanDocuments, scanErrorText } from '../lib/scan.js'
 import { useUploads } from './useUploads.js'
+import { t } from '../lib/i18n.js'
 
 const known = ({ name, store, buyDate }) => ({ name, store, buyDate })
 
@@ -51,14 +52,14 @@ export function useProductForm(initialDraft) {
         if (main) Object.assign(d, { scanned: true, filled: applied.filled })
         return applied
       })
-      const count = filled ? `מילאתי ${filled} שדות. בדקו לפני השמירה.` : 'לא מצאתי פרטים חדשים למלא.'
+      const count = filled ? t('מילאתי {filled} שדות. בדקו לפני השמירה.', { filled }) : t('לא מצאתי פרטים חדשים למלא.')
       setScan({
         state: 'done',
-        title: main === 'again' ? '✨ נסרק מחדש' : `✨ זיהיתי ${kindName}`,
+        title: main === 'again' ? t('✨ נסרק מחדש') : t('✨ זיהיתי {kindName}', { kindName }),
         message: main === 'again' ? summary : `${summary} ${count}`.trim(),
       })
     } catch (e) {
-      setScan({ state: 'error', message: scanErrorText(e, 'הסריקה נכשלה. אפשר למלא את הפרטים ידנית.') })
+      setScan({ state: 'error', message: scanErrorText(e, t('הסריקה נכשלה. אפשר למלא את הפרטים ידנית.')) })
     }
   }
 
@@ -98,7 +99,7 @@ export function useProductForm(initialDraft) {
         if (!response.ok) throw new Error('fetch failed')
         await runScan([await response.blob()], [file.path], { overwrite: true, main: 'again' })
       } catch {
-        setScan({ state: 'error', message: 'לא הצלחתי לסרוק מחדש. נסו להעלות את התמונה שוב.' })
+        setScan({ state: 'error', message: t('לא הצלחתי לסרוק מחדש. נסו להעלות את התמונה שוב.') })
       }
     })
   }
@@ -118,7 +119,7 @@ export function useProductForm(initialDraft) {
     if (!String(current.name).trim()) {
       setNameMissing(true)
       form.elements.name?.focus()
-      return toast('צריך לכתוב שם מוצר')
+      return toast(t('צריך לכתוב שם מוצר'))
     }
     if (busyCount || saving) return
     const existing = current.id && getItem(current.id)
@@ -126,10 +127,10 @@ export function useProductForm(initialDraft) {
     setSaving(true)
     try {
       await saveItem(product)
-      toast(existing ? 'המוצר עודכן' : 'המוצר נשמר')
+      toast(existing ? t('המוצר עודכן') : t('המוצר נשמר'))
       navigate(`/product/${product.id}`, { replace: Boolean(existing) })
     } catch (error) {
-      toast(`השמירה נכשלה: ${error?.message || 'נסו שוב'}`)
+      toast(t('השמירה נכשלה: {message}', { message: error?.message || t('נסו שוב') }))
       setSaving(false)
     }
   }

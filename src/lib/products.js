@@ -1,4 +1,5 @@
 import { daysLeft, toIsoDate, today } from './dates.js'
+import { t } from './i18n.js'
 
 export const CATEGORIES = [
   { id: 'kitchen', name: 'מטבח', icon: 'kitchen' },
@@ -23,7 +24,7 @@ export const isImage = (file) => (file.type || '').startsWith('image/')
 export const productPhoto = (product) =>
   product.photo || (product.files || []).find((f) => isImage(f) && f.kind === 'other')
 export const documentTitle = (file) =>
-  file.kind ? DOC_KINDS[file.kind] + (file.store ? ` — ${file.store}` : '') : file.name || 'מסמך'
+  file.kind ? t(DOC_KINDS[file.kind]) + (file.store ? ` — ${file.store}` : '') : file.name || t('מסמך')
 
 export const formatMoney = (v) => (v || v === 0 ? `₪${Number(v).toLocaleString('en-US')}` : '—')
 

@@ -3,6 +3,7 @@ import Badge from './Badge.jsx'
 import Button from './Button.jsx'
 import Icon from './Icon.jsx'
 import SettingsSection from './SettingsSection.jsx'
+import { t } from '../lib/i18n.js'
 
 const FREE = ['עד 15 מוצרים ומסמכים שמורים', 'תזכורות לפני פקיעת אחריות']
 const PREMIUM = [
@@ -22,13 +23,13 @@ function Plan({ name, price, badge, features, highlight, children }) {
           <Badge tone={highlight ? 'soft' : 'neutral'}>{badge}</Badge>
         </div>
         <div className={`font-heading text-headline-lg tabular-nums ${highlight ? 'text-primary' : ''}`}>
-          {price} <span className="font-body text-body-md text-on-surface-variant">/ לחודש</span>
+          {price} <span className="font-body text-body-md text-on-surface-variant">{t('/ לחודש')}</span>
         </div>
         <ul className="flex flex-col gap-sm text-body-md text-on-surface-variant">
           {features.map((f) => (
             <li key={f} className="flex items-center gap-sm">
               <Icon name="check" size={18} className="text-primary" />
-              <span>{f}</span>
+              <span>{t(f)}</span>
             </li>
           ))}
         </ul>
@@ -41,12 +42,12 @@ function Plan({ name, price, badge, features, highlight, children }) {
 export default function PlanSettings() {
   const toast = useToast()
   return (
-    <SettingsSection icon="workspace_premium" title="מסלול ומנוי">
+    <SettingsSection icon="workspace_premium" title={t('מסלול ומנוי')}>
       <div className="grid grid-cols-1 gap-lg md:grid-cols-2">
-        <Plan name="מסלול חינמי (Free)" price="₪0" badge="המסלול הנוכחי" features={FREE} />
-        <Plan name="מסלול פרימיום (Premium)" price="₪15" badge="מומלץ למשפחות" features={PREMIUM} highlight>
-          <Button className="w-full" onClick={() => toast('זה מסך הדגמה. אין עדיין תשלום אמיתי')}>
-            שדרוג למסלול פרימיום
+        <Plan name={t('מסלול חינמי (Free)')} price="₪0" badge={t('המסלול הנוכחי')} features={FREE} />
+        <Plan name={t('מסלול פרימיום (Premium)')} price="₪15" badge={t('מומלץ למשפחות')} features={PREMIUM} highlight>
+          <Button className="w-full" onClick={() => toast(t('זה מסך הדגמה. אין עדיין תשלום אמיתי'))}>
+            {t('שדרוג למסלול פרימיום')}
           </Button>
         </Plan>
       </div>

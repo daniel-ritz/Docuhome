@@ -1,7 +1,9 @@
+import { getLang } from './appearance.js'
 import { supabase } from './supabase.js'
 import { toBase64 } from './files.js'
 import { addMonths, toIsoDate, today } from './dates.js'
 import { CATEGORIES, DOC_KINDS } from './products.js'
+import { t } from './i18n.js'
 
 const ERRORS = {
   not_setup: 'סריקת ה-AI עוד לא הופעלה בשרת. אפשר למלא את הפרטים ידנית.',
@@ -14,7 +16,7 @@ const ERRORS = {
   invalid_json: 'לא הצלחתי להבין את המסמך. נסו צילום ברור יותר.',
   refused: 'ה-AI לא הצליח לעבד את המסמך הזה.',
 }
-export const scanErrorText = (error, fallback) => ERRORS[error?.code] || fallback
+export const scanErrorText = (error, fallback) => (ERRORS[error?.code] ? t(ERRORS[error.code]) : fallback)
 
 const scanError = (code) => Object.assign(new Error(code || 'scan failed'), { code })
 
@@ -22,7 +24,7 @@ const scanError = (code) => Object.assign(new Error(code || 'scan failed'), { co
 export async function scanDocuments(blobs, known) {
   const images = await Promise.all(blobs.slice(0, 3).map(toBase64))
   const { data, error } = await supabase.functions.invoke('scan', {
-    body: { images, known, today: toIsoDate(today()) },
+    body: { images, known, today: toIsoDate(today()), lang: getLang() },
   })
   if (error) {
     let code = ''
@@ -112,5 +114,5 @@ export function applyScan(result, target, paths, overwrite) {
     file.kind = kind
     if (kind === 'receipt' && target.store) file.store = target.store
   }
-  return { filled, summary, kindName: DOC_KINDS[kind] }
+  return { filled, summary, kindName: t(DOC_KINDS[kind]) }
 }

@@ -2,6 +2,7 @@ import { useData } from '../context/DataContext.jsx'
 import { documentTitle, isImage } from '../lib/products.js'
 import Badge from './Badge.jsx'
 import Icon from './Icon.jsx'
+import { t } from '../lib/i18n.js'
 
 // הקבצים שצורפו בטופס
 export default function FileList({ files, onRemove }) {
@@ -26,11 +27,11 @@ export default function FileList({ files, onRemove }) {
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-sm">
-            {file.kind && <Badge tone="success">נסרק</Badge>}
+            {file.kind && <Badge tone="success">{t('נסרק')}</Badge>}
             <button
               type="button"
               onClick={() => onRemove(file.path)}
-              aria-label="הסרת קובץ"
+              aria-label={t('הסרת קובץ')}
               className="h-11 w-11 rounded-md text-outline hover:bg-surface-container hover:text-error"
             >
               <Icon name="close" size={18} />

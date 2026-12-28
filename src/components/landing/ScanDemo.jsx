@@ -4,6 +4,7 @@ import { formatMoney, getStatus } from '../../lib/products.js'
 import Badge from '../Badge.jsx'
 import Button from '../Button.jsx'
 import Icon from '../Icon.jsx'
+import { t } from '../../lib/i18n.js'
 
 const SCAN_TIME = 2000
 const SOON_DAYS = 30
@@ -21,29 +22,29 @@ const SAMPLES = [
 ]
 
 function Receipt({ sample, scanning }) {
-  const line = 'h-1.5 rounded-full bg-inverse-on-surface opacity-20'
+  const line = 'h-1.5 rounded-full bg-on-paper opacity-20'
   return (
-    <div className="landing-receipt relative mx-auto w-full max-w-[290px] overflow-hidden bg-inverse-surface px-lg pb-xl pt-lg text-inverse-on-surface">
-      <p className="text-center font-heading text-headline-md">{sample.store}</p>
+    <div className="landing-receipt relative mx-auto w-full max-w-[290px] overflow-hidden bg-paper px-lg pb-xl pt-lg text-on-paper">
+      <p className="text-center font-heading text-headline-md">{t(sample.store)}</p>
       <div className={`mx-auto mb-lg mt-md w-1/2 ${line}`} />
       <dl className="flex flex-col gap-md text-title-md tabular-nums">
         <div className="flex justify-between gap-sm">
-          <dt>תאריך</dt>
+          <dt>{t('תאריך')}</dt>
           <dd>{formatDate(sample.buyDate)}</dd>
         </div>
         <div className={line} />
         <div className="flex justify-between gap-sm">
-          <dt>פריט</dt>
-          <dd>{sample.name}</dd>
+          <dt>{t('פריט')}</dt>
+          <dd>{t(sample.name)}</dd>
         </div>
         <div className={`w-2/3 ${line}`} />
         <div className="flex justify-between gap-sm">
-          <dt>סה״כ</dt>
+          <dt>{t('סה״כ')}</dt>
           <dd>{formatMoney(sample.price)}</dd>
         </div>
         <div className="flex justify-between gap-sm">
-          <dt>אחריות</dt>
-          <dd>{sample.term}</dd>
+          <dt>{t('אחריות')}</dt>
+          <dd>{t(sample.term)}</dd>
         </div>
       </dl>
       <div className={`mt-lg ${line}`} />
@@ -73,11 +74,11 @@ export default function ScanDemo() {
   }
 
   const fields = [
-    ['מוצר', sample.name],
-    ['חנות', sample.store],
-    ['תאריך קנייה', formatDate(sample.buyDate)],
-    ['מחיר', formatMoney(sample.price)],
-    ['אחריות עד', formatDate(warEnd)],
+    [t('מוצר'), t(sample.name)],
+    [t('חנות'), t(sample.store)],
+    [t('תאריך קנייה'), formatDate(sample.buyDate)],
+    [t('מחיר'), formatMoney(sample.price)],
+    [t('אחריות עד'), formatDate(warEnd)],
   ]
 
   return (
@@ -85,12 +86,12 @@ export default function ScanDemo() {
       <div className="mx-auto grid max-w-[1240px] items-center gap-xl px-page py-section lg:grid-cols-[1fr_300px_1fr] lg:gap-16 lg:py-20">
         <div className="flex min-w-0 flex-col gap-lg">
           <h2 className="text-balance font-heading text-display-lg-mobile text-on-surface lg:text-display-md">
-            נסו סריקה, בלי להירשם
+            {t('נסו סריקה, בלי להירשם')}
           </h2>
           <p className="text-pretty text-lead text-on-surface-variant">
-            בחרו קבלה וראו אילו פרטים נשלפים ממנה. זו הדגמה עם קבלות לדוגמה. באתר עצמו מעלים תמונה או PDF.
+            {t('בחרו קבלה וראו אילו פרטים נשלפים ממנה. זו הדגמה עם קבלות לדוגמה. באתר עצמו מעלים תמונה או PDF.')}
           </p>
-          <div className="flex flex-col gap-sm" role="group" aria-label="קבלות לדוגמה">
+          <div className="flex flex-col gap-sm" role="group" aria-label={t('קבלות לדוגמה')}>
             {SAMPLES.map((s, i) => (
               <button
                 key={s.id}
@@ -104,7 +105,7 @@ export default function ScanDemo() {
                 }`}
               >
                 <Icon name={s.icon} size={24} className="text-primary" />
-                {s.name}
+                {t(s.name)}
               </button>
             ))}
           </div>
@@ -115,11 +116,11 @@ export default function ScanDemo() {
         <div className="flex min-w-0 flex-col gap-md" aria-live="polite" aria-busy={state === 'scanning'}>
           <div className="flex min-h-[28px] items-center justify-between gap-sm">
             <h3 className="font-heading text-headline-md text-on-surface">
-              {done ? 'הפרטים מולאו' : state === 'scanning' ? 'קורא את הקבלה…' : 'פרטי המוצר'}
+              {done ? t('הפרטים מולאו') : state === 'scanning' ? t('קורא את הקבלה…') : t('פרטי המוצר')}
             </h3>
             {done && (
               <Badge icon={status.icon} className={status.badge}>
-                {status.text}
+                {t(status.text)}
               </Badge>
             )}
           </div>
@@ -136,7 +137,7 @@ export default function ScanDemo() {
             ))}
           </dl>
           <Button icon="document_scanner" className="min-h-[52px]" disabled={state === 'scanning'} onClick={() => setState('scanning')}>
-            {done ? 'סריקה חוזרת' : 'סרקו את הקבלה'}
+            {done ? t('סריקה חוזרת') : t('סרקו את הקבלה')}
           </Button>
         </div>
       </div>

@@ -13,6 +13,7 @@ import { useData } from '../context/DataContext.jsx'
 import { daysLeft } from '../lib/dates.js'
 import { dashboardStats, greeting, reminderList, warrantyTimeline } from '../lib/insights.js'
 import { CATEGORIES, getCategory, getStatus } from '../lib/products.js'
+import { t } from '../lib/i18n.js'
 
 const ALWAYS_SHOWN = ['kitchen', 'tech', 'furn', 'laundry']
 
@@ -24,7 +25,7 @@ const urgency = (product) => {
 }
 
 const matches = (product, text) =>
-  [product.name, product.store, product.brand, product.serial, product.notes, getCategory(product.cat).name]
+  [product.name, product.store, product.brand, product.serial, product.notes, t(getCategory(product.cat).name)]
     .join(' ')
     .toLowerCase()
     .includes(text)
@@ -41,24 +42,24 @@ function EmptyState() {
   return (
     <Card className="flex flex-col items-center gap-lg p-lg py-section text-center">
       <div className="flex flex-col gap-xs">
-        <h2 className="font-heading text-headline-md">מוסיפים את המוצר הראשון</h2>
-        <p className="text-body-md text-on-surface-variant">התחילו מהמקרר, הספה או המזגן. זה לוקח פחות מדקה.</p>
+        <h2 className="font-heading text-headline-md">{t('מוסיפים את המוצר הראשון')}</h2>
+        <p className="text-body-md text-on-surface-variant">{t('התחילו מהמקרר, הספה או המזגן. זה לוקח פחות מדקה.')}</p>
       </div>
       <ol className="grid w-full max-w-3xl grid-cols-1 gap-md sm:grid-cols-3">
         {STEPS.map((step) => (
-          <li key={step.icon} className="flex items-center gap-md rounded-lg border border-outline-variant bg-surface-container-low p-md text-right sm:flex-col sm:p-lg sm:text-center">
+          <li key={step.icon} className="flex items-center gap-md rounded-lg border border-outline-variant bg-surface-container-low p-md text-start sm:flex-col sm:p-lg sm:text-center">
             <IconBadge className="h-14 w-14 rounded-full">
               <Icon name={step.icon} size={26} />
             </IconBadge>
             <div className="flex flex-col gap-xs">
-              <span className="text-title-md">{step.title}</span>
-              <span className="text-body-md text-on-surface-variant">{step.text}</span>
+              <span className="text-title-md">{t(step.title)}</span>
+              <span className="text-body-md text-on-surface-variant">{t(step.text)}</span>
             </div>
           </li>
         ))}
       </ol>
       <Button to="/add" icon="add">
-        הוספת מוצר
+        {t('הוספת מוצר')}
       </Button>
     </Card>
   )
@@ -92,8 +93,14 @@ export default function DashboardPage() {
   const reminders = reminderList(items).filter((r) => r.days >= 0 && r.days <= soonDays)
   const expired = byStatus('expired').length
   const subtitle = items.length
-    ? `${items.length} מוצרים שמורים • ${byStatus('valid').length} בתוקף, ${soon} פגים בקרוב${expired ? `, ${expired} פגי תוקף` : ''}`
-    : 'עוד אין מוצרים שמורים'
+    ? `${t('{n} מוצרים שמורים', { n: items.length })} • ${[
+        t('{n} בתוקף', { n: byStatus('valid').length }),
+        t('{n} פגים בקרוב', { n: soon }),
+        expired && t('{n} פגי תוקף', { n: expired }),
+      ]
+        .filter(Boolean)
+        .join(', ')}`
+    : t('עוד אין מוצרים שמורים')
 
   const text = query.trim().toLowerCase()
   const visible = items
@@ -105,12 +112,12 @@ export default function DashboardPage() {
   return (
     <>
       <PageHeader
-        title={firstName ? `${greeting()}, ${firstName}` : 'המוצרים והמסמכים שלי'}
+        title={firstName ? `${greeting()}, ${firstName}` : t('המוצרים והמסמכים שלי')}
         subtitle={subtitle}
         actions={
           items.length > 0 && (
             <Button to="/add" icon="add">
-              הוספת מוצר
+              {t('הוספת מוצר')}
             </Button>
           )
         }
@@ -122,14 +129,14 @@ export default function DashboardPage() {
           <DashboardStats stats={dashboardStats(items, soonDays)} status={status} onStatus={pickStatus} />
           <WarrantyTimeline timeline={warrantyTimeline(items, soonDays)} />
           <div ref={listRef} className="-mb-sm flex min-h-[32px] scroll-mt-6 flex-wrap items-center gap-3">
-            <h2 className="font-heading text-headline-sm text-on-surface">{status ? STATUS_TITLES[status] : 'כל המוצרים'}</h2>
+            <h2 className="font-heading text-headline-sm text-on-surface">{status ? t(STATUS_TITLES[status]) : t('כל המוצרים')}</h2>
             {status && (
               <button
                 type="button"
                 onClick={() => pickStatus('')}
                 className="inline-flex min-h-[32px] items-center gap-xs rounded-full bg-primary-soft px-3 text-label-md text-on-primary-soft"
               >
-                הצגת הכל
+                {t('הצגת הכל')}
                 <Icon name="close" size={16} />
               </button>
             )}
@@ -147,7 +154,7 @@ export default function DashboardPage() {
           <section className="grid grid-cols-1 items-stretch gap-3 md:grid-cols-2 md:gap-md lg:grid-cols-3 lg:gap-lg">
             {!visible.length && (
               <p className="py-section text-center text-on-surface-variant md:col-span-2 lg:col-span-3">
-                לא נמצאו מוצרים שמתאימים לחיפוש ולסינון.
+                {t('לא נמצאו מוצרים שמתאימים לחיפוש ולסינון.')}
               </p>
             )}
             {visible.map((product, i) => (

@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 import { useData } from '../context/DataContext.jsx'
 import { useToast } from '../context/ToastContext.jsx'
 import { uploadDocument } from '../lib/storage.js'
+import { t } from '../lib/i18n.js'
 
 // מעלה כמה קבצים. קובץ שנכשל מדווח בהודעה והשאר ממשיכים.
 export function useUploads() {
@@ -16,7 +17,7 @@ export function useUploads() {
         try {
           uploaded.push(await uploadDocument(file, user.id))
         } catch (e) {
-          toast(`לא הצלחתי להעלות את ${file.name}${e?.message ? `: ${e.message}` : ''}`)
+          toast(t('לא הצלחתי להעלות את {name}', { name: file.name }) + (e?.message ? `: ${e.message}` : ''))
         }
       }
       await addUrls(uploaded.map((u) => u.entry.path))

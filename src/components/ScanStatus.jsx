@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Icon from './Icon.jsx'
+import { t } from '../lib/i18n.js'
 
 const STEPS = ['קורא את הטקסט במסמך', 'מזהה את החנות ואת תאריך הקנייה', 'מחפש מחיר, דגם ומספר סידורי', 'מחשב את תוקף האחריות']
 
@@ -7,14 +8,14 @@ const STEPS = ['קורא את הטקסט במסמך', 'מזהה את החנות 
 function Busy() {
   const [step, setStep] = useState(0)
   useEffect(() => {
-    const t = setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), 1400)
-    return () => clearInterval(t)
+    const timer = setInterval(() => setStep((s) => Math.min(s + 1, STEPS.length - 1)), 1400)
+    return () => clearInterval(timer)
   }, [])
   return (
     <div role="status" className="flex flex-col gap-3 overflow-hidden rounded-lg bg-primary-soft p-md text-on-primary-soft">
       <div className="flex items-center gap-3">
         <Icon name="auto_awesome" size={22} className="ai-sparkle" />
-        <span className="text-label-lg">סורק את המסמך באמצעות AI</span>
+        <span className="text-label-lg">{t('סורק את המסמך באמצעות AI')}</span>
       </div>
       <ol className="flex flex-col gap-1.5">
         {STEPS.map((text, i) => (
@@ -27,7 +28,7 @@ function Busy() {
               size={16}
               className={i === step ? 'animate-spin' : ''}
             />
-            {text}
+            {t(text)}
           </li>
         ))}
       </ol>

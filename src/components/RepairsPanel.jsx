@@ -7,19 +7,20 @@ import Button from './Button.jsx'
 import Dialog from './Dialog.jsx'
 import { TextField } from './Field.jsx'
 import Icon from './Icon.jsx'
+import { rich, t } from '../lib/i18n.js'
 
 function Repair({ repair, latest, onRemove }) {
   return (
     <li className="relative flex flex-wrap items-start justify-between gap-md rounded-lg border border-outline-variant bg-surface-container-low p-md">
       <span
-        className={`absolute -right-[33px] top-5 h-3.5 w-3.5 rounded-full border-2 border-surface ${latest ? 'bg-primary' : 'bg-outline-variant'}`}
+        className={`absolute -start-[33px] top-5 h-3.5 w-3.5 rounded-full border-2 border-surface ${latest ? 'bg-primary' : 'bg-outline-variant'}`}
       />
       <div className="flex min-w-0 flex-col gap-xs">
         <span className={`text-label-md tabular-nums ${latest ? 'text-primary' : 'text-on-surface-variant'}`}>
           {formatDate(repair.date)}
         </span>
-        <h3 className="break-words text-title-md text-on-surface">{repair.desc || 'תיקון'}</h3>
-        {repair.who && <p className="text-body-md text-on-surface-variant">טכנאי: {repair.who}</p>}
+        <h3 className="break-words text-title-md text-on-surface">{repair.desc || t('תיקון')}</h3>
+        {repair.who && <p className="text-body-md text-on-surface-variant">{t('טכנאי: {name}', { name: repair.who })}</p>}
       </div>
       <div className="flex items-center gap-xs">
         {repair.cost && (
@@ -30,7 +31,7 @@ function Repair({ repair, latest, onRemove }) {
         <button
           type="button"
           onClick={onRemove}
-          aria-label="מחיקת תיקון"
+          aria-label={t('מחיקת תיקון')}
           className="flex h-11 w-11 items-center justify-center rounded-md text-outline hover:text-error"
         >
           <Icon name="delete" size={18} />
@@ -50,15 +51,15 @@ export default function RepairsPanel({ product }) {
   const add = async (form) => {
     const value = (name) => String(form.get(name)).trim()
     const repair = { date: value('date'), cost: value('cost'), desc: value('desc'), who: value('who') }
-    if (!repair.desc && !repair.who) return toast('צריך לכתוב מה תוקן או מי תיקן')
+    if (!repair.desc && !repair.who) return toast(t('צריך לכתוב מה תוקן או מי תיקן'))
     setAdding(false)
     try {
       await updateItem(product.id, (p) => {
         p.repairs = [...(p.repairs || []), repair]
       })
-      toast('התיקון נשמר')
+      toast(t('התיקון נשמר'))
     } catch {
-      toast('השמירה נכשלה')
+      toast(t('השמירה נכשלה'))
     }
   }
 
@@ -72,9 +73,9 @@ export default function RepairsPanel({ product }) {
         const index = (p.repairs || []).findIndex((r) => JSON.stringify(r) === target)
         if (index >= 0) p.repairs.splice(index, 1)
       })
-      toast('התיקון נמחק')
+      toast(t('התיקון נמחק'))
     } catch {
-      toast('המחיקה נכשלה')
+      toast(t('המחיקה נכשלה'))
     }
   }
 
@@ -82,36 +83,39 @@ export default function RepairsPanel({ product }) {
     <div className="flex flex-col gap-md">
       <div className="flex flex-wrap items-center justify-between gap-sm">
         <span className="text-body-md text-on-surface-variant">
-          {total > 0 && <>סך הכל שולם על תיקונים: <strong className="tabular-nums text-on-surface">{formatMoney(total)}</strong></>}
+          {total > 0 &&
+            rich('סך הכל שולם על תיקונים: {total}', {
+              total: <strong className="tabular-nums text-on-surface">{formatMoney(total)}</strong>,
+            })}
         </span>
         <Button variant="soft" icon="add" iconSize={18} onClick={() => setAdding(true)}>
-          תיעוד תיקון חדש
+          {t('תיעוד תיקון חדש')}
         </Button>
       </div>
       {repairs.length ? (
-        <ol className="relative flex flex-col gap-md border-r-2 border-outline-variant pr-lg">
+        <ol className="relative flex flex-col gap-md border-s-2 border-outline-variant ps-lg">
           {repairs.map((repair, i) => (
             <Repair key={i} repair={repair} latest={i === 0} onRemove={() => setRemoving(repair)} />
           ))}
         </ol>
       ) : (
-        <p className="text-body-md text-on-surface-variant">עוד לא תועדו תיקונים.</p>
+        <p className="text-body-md text-on-surface-variant">{t('עוד לא תועדו תיקונים.')}</p>
       )}
       {removing && (
-        <Dialog title="מחיקת תיקון" okText="כן, למחוק" danger onClose={() => setRemoving(null)} onSubmit={remove}>
+        <Dialog title={t('מחיקת תיקון')} okText={t('כן, למחוק')} danger onClose={() => setRemoving(null)} onSubmit={remove}>
           <p className="text-body-lg">
-            למחוק את <strong>{removing.desc || 'התיקון'}</strong> מהיסטוריית התיקונים?
+            {rich('למחוק את {name} מהיסטוריית התיקונים?', { name: <strong>{removing.desc || t('התיקון')}</strong> })}
           </p>
         </Dialog>
       )}
       {adding && (
-        <Dialog title="תיעוד תיקון חדש" okText="שמירה" onClose={() => setAdding(false)} onSubmit={add}>
+        <Dialog title={t('תיעוד תיקון חדש')} okText={t('שמירה')} onClose={() => setAdding(false)} onSubmit={add}>
           <div className="grid grid-cols-1 gap-md md:grid-cols-2">
-            <TextField label="תאריך" name="date" type="date" defaultValue={toIsoDate(today())} />
-            <TextField label="עלות (₪)" name="cost" type="number" />
+            <TextField label={t('תאריך')} name="date" type="date" defaultValue={toIsoDate(today())} />
+            <TextField label={t('עלות (₪)')} name="cost" type="number" />
           </div>
-          <TextField label="מה תוקן" name="desc" />
-          <TextField label="מי תיקן" name="who" />
+          <TextField label={t('מה תוקן')} name="desc" />
+          <TextField label={t('מי תיקן')} name="who" />
         </Dialog>
       )}
     </div>
