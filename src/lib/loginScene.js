@@ -338,8 +338,9 @@ export function createLoginScene(canvas, { compact = false } = {}) {
   }
 
   // לא מציירים כשהמסך מוסתר או כשהסצנה מחוץ לתצוגה, כדי לחסוך סוללה
+  let inView = true
   const onVisibility = () => {
-    const next = !document.hidden
+    const next = !document.hidden && inView
     if (next && !visible) {
       visible = true
       frame = requestAnimationFrame(render)
@@ -349,6 +350,11 @@ export function createLoginScene(canvas, { compact = false } = {}) {
     }
   }
   document.addEventListener('visibilitychange', onVisibility)
+  const viewObserver = new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting
+    onVisibility()
+  })
+  viewObserver.observe(canvas)
   document.fonts?.ready.then(() => {
     // הטקסט על המסמכים צויר לפני שהפונט נטען: מציירים שוב
     documents.docs.forEach((doc, i) => {
@@ -365,6 +371,7 @@ export function createLoginScene(canvas, { compact = false } = {}) {
     cancelAnimationFrame(frame)
     visible = false
     observer.disconnect()
+    viewObserver.disconnect()
     window.removeEventListener('pointermove', onMove)
     window.removeEventListener('pointerup', onUp)
     canvas.removeEventListener('pointerdown', onDown)
