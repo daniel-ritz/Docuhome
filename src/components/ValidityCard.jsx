@@ -1,12 +1,12 @@
 import { useData } from '../context/DataContext.jsx'
-import { daysLeft, formatDate, parseDate, relativeDays, today } from '../lib/dates.js'
+import { daysLeft, formatDate, formatSpan, parseDate, relativeDays, today } from '../lib/dates.js'
 import { getStatus } from '../lib/products.js'
 import Card from './Card.jsx'
 
 function badgeText(n) {
   if (n < 0) return `פג ${relativeDays(n)}`
   if (n === 0) return 'נגמר היום'
-  return `נותרו ${n > 60 ? `${Math.round(n / 30)} חודשים` : `${n} ימים`}`
+  return `עוד ${formatSpan(n)}`
 }
 
 // כמה מהתקופה כבר עברה, באחוזים

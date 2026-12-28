@@ -8,13 +8,13 @@ import { FaceSetupProvider } from './context/FaceSetupContext.jsx'
 import { ToastProvider } from './context/ToastContext.jsx'
 import AddProductPage from './pages/AddProductPage.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
+import DocumentsPage from './pages/DocumentsPage.jsx'
 import EditProductPage from './pages/EditProductPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import PhoneCapturePage from './pages/PhoneCapturePage.jsx'
 import PhoneLoginPage from './pages/PhoneLoginPage.jsx'
 import ProductPage from './pages/ProductPage.jsx'
 import RemindersPage from './pages/RemindersPage.jsx'
-import ScanPage from './pages/ScanPage.jsx'
 import SettingsPage from './pages/SettingsPage.jsx'
 
 const LandingPage = lazy(() => import('./pages/LandingPage.jsx'))
@@ -56,9 +56,11 @@ export default function App() {
               <Route element={<AppLayout />}>
                 <Route path="/" element={<DashboardPage />} />
                 <Route path="/add" element={<AddProductPage />} />
-                <Route path="/scan" element={<ScanPage />} />
+                {/* הסריקה היא חלק ממסך ההוספה. קישורים ישנים ל-/scan ממשיכים לעבוד. */}
+                <Route path="/scan" element={<Navigate to="/add" replace />} />
                 <Route path="/product/:id" element={<ProductPage />} />
                 <Route path="/product/:id/edit" element={<EditProductPage />} />
+                <Route path="/documents" element={<DocumentsPage />} />
                 <Route path="/reminders" element={<RemindersPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
               </Route>

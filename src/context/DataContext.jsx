@@ -6,7 +6,7 @@ import { useAuth } from './AuthContext.jsx'
 const DataContext = createContext(null)
 export const useData = () => useContext(DataContext)
 
-const filePaths = (items) => items.flatMap((i) => (i.files || []).map((f) => f.path)).filter(Boolean)
+const filePaths = (items) => items.flatMap((i) => [i.photo, ...(i.files || [])].map((f) => f?.path)).filter(Boolean)
 const check = ({ data, error }) => {
   if (error) throw error
   return data

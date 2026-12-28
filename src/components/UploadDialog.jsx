@@ -20,7 +20,7 @@ function Option({ icon, title, text, onClick }) {
   )
 }
 
-function PhoneCapture({ onPhotos }) {
+function PhoneCapture({ photo, onPhotos }) {
   const { svg, status } = usePhoneCapture(onPhotos)
   return (
     <div className="flex flex-col items-center gap-md text-center">
@@ -38,8 +38,8 @@ function PhoneCapture({ onPhotos }) {
       )}
       <ol className="flex list-decimal flex-col gap-xs pr-5 text-right text-body-md text-on-surface-variant">
         <li>סורקים את הקוד עם המצלמה של הטלפון</li>
-        <li>מצלמים את המסמך</li>
-        <li>התמונה מופיעה כאן לבד וה-AI ממלא את הפרטים</li>
+        <li>{photo ? 'מצלמים את המוצר' : 'מצלמים את המסמך'}</li>
+        <li>{photo ? 'התמונה מופיעה כאן לבד' : 'התמונה מופיעה כאן לבד וה-AI ממלא את הפרטים'}</li>
       </ol>
       <p className={`text-label-md ${status.ok ? 'text-primary' : 'text-error'}`} aria-live="polite">
         {status.text}
@@ -49,15 +49,15 @@ function PhoneCapture({ onPhotos }) {
 }
 
 // במחשב: בחירה בין קובץ מהמחשב לצילום בטלפון
-export default function UploadDialog({ onComputer, onPhotos, onClose }) {
+export default function UploadDialog({ photo, onComputer, onPhotos, onClose }) {
   const [phone, setPhone] = useState(false)
   return (
-    <Dialog title={phone ? 'צילום בטלפון' : 'איך להוסיף את המסמך?'} onClose={onClose}>
+    <Dialog title={phone ? 'צילום בטלפון' : photo ? 'איך להוסיף את התמונה?' : 'איך להוסיף את המסמך?'} onClose={onClose}>
       {phone ? (
-        <PhoneCapture onPhotos={onPhotos} />
+        <PhoneCapture photo={photo} onPhotos={onPhotos} />
       ) : (
         <div className="flex gap-md">
-          <Option icon="upload_file" title="העלאה מהמחשב" text="תמונה או PDF ששמורים במחשב" onClick={onComputer} />
+          <Option icon="upload_file" title="העלאה מהמחשב" text={photo ? 'תמונה ששמורה במחשב' : 'תמונה או PDF ששמורים במחשב'} onClick={onComputer} />
           <Option
             icon="photo_camera"
             title="צילום בטלפון"

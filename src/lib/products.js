@@ -19,6 +19,9 @@ export const DOC_KINDS = {
   other: 'מסמך',
 }
 export const isImage = (file) => (file.type || '').startsWith('image/')
+// תמונת המוצר: מה שהמשתמש בחר, או תמונה שצורפה וה-AI זיהה שהיא לא מסמך מוכר
+export const productPhoto = (product) =>
+  product.photo || (product.files || []).find((f) => isImage(f) && f.kind === 'other')
 export const documentTitle = (file) =>
   file.kind ? DOC_KINDS[file.kind] + (file.store ? ` — ${file.store}` : '') : file.name || 'מסמך'
 

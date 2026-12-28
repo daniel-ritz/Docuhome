@@ -10,7 +10,7 @@ export default function ServiceCard({ product }) {
   const [tab, setTab] = useState('contacts')
   const tabs = [
     { id: 'contacts', icon: 'support_agent', text: 'טכנאים ושירות' },
-    { id: 'repairs', icon: 'build', text: `היסטוריית תיקונים (${(product.repairs || []).length})` },
+    { id: 'repairs', icon: 'build', text: `תיקונים (${(product.repairs || []).length})` },
   ]
   return (
     <Card className="flex flex-col gap-lg p-md sm:p-lg">

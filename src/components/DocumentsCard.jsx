@@ -3,39 +3,12 @@ import { useData } from '../context/DataContext.jsx'
 import { useToast } from '../context/ToastContext.jsx'
 import { useProductUpload } from '../hooks/useProductUpload.js'
 import { removeFiles } from '../lib/storage.js'
-import { documentTitle, isImage } from '../lib/products.js'
-import { buttonClass } from './Button.jsx'
+import { documentTitle } from '../lib/products.js'
 import Card from './Card.jsx'
-import Dialog from './Dialog.jsx'
+import DocumentDialog, { fileIcon, fileNote } from './DocumentDialog.jsx'
 import FilePicker from './FilePicker.jsx'
 import Icon from './Icon.jsx'
 import ScanStatus from './ScanStatus.jsx'
-
-const KIND_ICONS = { warranty: 'verified_user', insurance: 'shield', repair: 'build' }
-const fileIcon = (file) => KIND_ICONS[file.kind] || (isImage(file) ? 'receipt_long' : 'picture_as_pdf')
-const fileNote = (file) =>
-  file.ai || `${isImage(file) ? 'תמונה' : 'PDF'}${file.name ? ` • ${file.name}` : ''}`
-
-function DocumentDialog({ file, onClose, onRemove }) {
-  const { fileUrl } = useData()
-  const url = fileUrl(file)
-  return (
-    <Dialog title={documentTitle(file)} closeText="סגירה" onClose={onClose}>
-      {isImage(file) ? (
-        <img src={url} alt="" className="max-h-[60vh] w-full rounded-lg bg-surface-container object-contain" />
-      ) : (
-        <a href={url} target="_blank" rel="noopener noreferrer" className={buttonClass('secondary', 'w-fit')}>
-          <Icon name="open_in_new" size={18} />
-          <span>פתיחת ה-PDF</span>
-        </a>
-      )}
-      {file.ai && <p className="text-body-md text-on-surface-variant">{file.ai}</p>}
-      <button type="button" onClick={onRemove} className="self-start py-sm text-label-md text-error hover:underline">
-        הסרת המסמך מהמוצר
-      </button>
-    </Dialog>
-  )
-}
 
 export default function DocumentsCard({ product }) {
   const { updateItem } = useData()

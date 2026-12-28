@@ -13,7 +13,7 @@ function ContactCard({ contact, onRemove }) {
       <div className="flex flex-col gap-xs">
         <div className="flex items-start justify-between gap-sm">
           <span className="text-label-md text-primary">{contact.role || 'איש קשר'}</span>
-          <button type="button" onClick={onRemove} aria-label="מחיקת איש קשר" className="-m-sm p-sm text-outline hover:text-error">
+          <button type="button" onClick={onRemove} aria-label="מחיקת איש קשר" className="-m-3 flex h-11 w-11 shrink-0 items-center justify-center text-outline hover:text-error">
             <Icon name="close" size={16} />
           </button>
         </div>
@@ -37,6 +37,7 @@ export default function ContactsPanel({ product }) {
   const { updateItem } = useData()
   const toast = useToast()
   const [adding, setAdding] = useState(false)
+  const [removing, setRemoving] = useState(null)
 
   const change = async (fn, message) => {
     try {
@@ -45,6 +46,15 @@ export default function ContactsPanel({ product }) {
     } catch {
       toast('השמירה נכשלה')
     }
+  }
+
+  const remove = () => {
+    const target = JSON.stringify(removing)
+    setRemoving(null)
+    change((p) => {
+      const index = (p.contacts || []).findIndex((c) => JSON.stringify(c) === target)
+      if (index >= 0) p.contacts.splice(index, 1)
+    }, 'איש הקשר נמחק')
   }
 
   const add = (form) => {
@@ -63,11 +73,7 @@ export default function ContactsPanel({ product }) {
         <ContactCard
           key={index}
           contact={contact}
-          onRemove={() =>
-            change((p) => {
-              p.contacts.splice(index, 1)
-            }, 'איש הקשר נמחק')
-          }
+          onRemove={() => setRemoving(contact)}
         />
       ))}
       <button
@@ -78,6 +84,13 @@ export default function ContactsPanel({ product }) {
         <Icon name="person_add" size={24} />
         <span className="text-label-lg">הוספת טכנאי או שירות</span>
       </button>
+      {removing && (
+        <Dialog title="מחיקת איש קשר" okText="כן, למחוק" danger onClose={() => setRemoving(null)} onSubmit={remove}>
+          <p className="text-body-lg">
+            למחוק את <strong>{removing.name || removing.phone}</strong> מאנשי הקשר של המוצר?
+          </p>
+        </Dialog>
+      )}
       {adding && (
         <Dialog title="הוספת טכנאי או שירות" okText="שמירה" onClose={() => setAdding(false)} onSubmit={add}>
           <label className="flex flex-col gap-1.5">

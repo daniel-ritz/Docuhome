@@ -45,7 +45,7 @@ function StatusRing({ counts }) {
   )
 }
 
-export default function DashboardStats({ stats }) {
+export default function DashboardStats({ stats, status, onStatus }) {
   const value = useCountUp(stats.protectedValue)
   const docs = useCountUp(stats.documents)
   const { next } = stats
@@ -63,11 +63,19 @@ export default function DashboardStats({ stats }) {
         <StatusRing counts={stats.counts} />
         <div className="flex min-w-0 flex-col gap-xs">
           <span className="text-label-lg text-on-surface-variant">מצב האחריות</span>
-          <ul className="flex flex-col gap-0.5 text-body-md text-on-surface">
+          <ul className="-mx-sm flex flex-col text-body-md text-on-surface">
             {RING.map((r) => (
-              <li key={r.key} className="flex items-center gap-sm">
-                <span className={`h-2 w-2 shrink-0 rounded-full ${r.dot}`} />
-                <span className="tabular-nums">{stats.counts[r.key]}</span> {r.label}
+              <li key={r.key}>
+                {/* לחיצה מסננת את רשימת המוצרים */}
+                <button
+                  type="button"
+                  aria-pressed={status === r.key}
+                  onClick={() => onStatus(status === r.key ? '' : r.key)}
+                  className={`flex min-h-[44px] w-full items-center gap-sm rounded-sm px-sm text-right transition-colors duration-state lg:min-h-[28px] ${status === r.key ? 'bg-primary-soft text-on-primary-soft' : 'hover:bg-surface-container'}`}
+                >
+                  <span className={`h-2 w-2 shrink-0 rounded-full ${r.dot}`} />
+                  <span className="tabular-nums">{stats.counts[r.key]}</span> {r.label}
+                </button>
               </li>
             ))}
           </ul>
@@ -89,13 +97,13 @@ export default function DashboardStats({ stats }) {
         </div>
       )}
 
-      <Link to="/scan" className={`${tile} group`}>
+      <Link to="/documents" className={`${tile} group`}>
         <span className="flex items-center justify-between text-label-lg text-on-surface-variant">
           מסמכים שמורים
           <Icon name="folder_open" size={20} className="text-primary" />
         </span>
         <span className="font-heading text-headline-md tabular-nums text-on-surface sm:text-headline-lg">{docs}</span>
-        <span className="text-body-md text-on-surface-variant group-hover:text-primary">קבלות, פוליסות ותיקונים</span>
+        <span className="text-body-md text-on-surface-variant group-hover:text-primary">לכל המסמכים</span>
       </Link>
     </section>
   )

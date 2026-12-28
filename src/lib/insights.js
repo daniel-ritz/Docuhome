@@ -2,6 +2,20 @@ import { daysLeft, parseDate, today } from './dates.js'
 import { getStatus } from './products.js'
 
 const DAY = 864e5
+// ציר הזמן מראה חלון סביב היום, כדי שאחריות אחת ארוכה לא תכווץ את כל השאר
+const YEARS_BACK = 2
+const YEARS_AHEAD = 4
+
+// כל תאריכי הסיום של אחריות וביטוח, מהמוקדם למאוחר
+export const reminderList = (items) =>
+  items
+    .flatMap((product) => [
+      { product, endDate: product.warEnd, insurance: false },
+      { product, endDate: product.insEnd, insurance: true },
+    ])
+    .map((r) => ({ ...r, days: daysLeft(r.endDate) }))
+    .filter((r) => r.days !== null)
+    .sort((a, b) => a.days - b.days)
 
 // מספרים לראש לוח הבקרה: כמה שווים המוצרים שעדיין באחריות, כמה בכל מצב, ומה נגמר הבא
 export function dashboardStats(items, soonDays) {
@@ -35,8 +49,10 @@ export function warrantyTimeline(items, soonDays, max = 6) {
 
   const from = new Date(Math.min(...rows.map((r) => r.start), now.getTime()))
   const to = new Date(Math.max(...rows.map((r) => r.end), now.getTime()))
-  const axisStart = new Date(from.getFullYear(), 0, 1)
-  const axisEnd = new Date(to.getFullYear() + 1, 0, 1)
+  const thisYear = now.getFullYear()
+  const axisStart = new Date(Math.max(from.getFullYear(), thisYear - YEARS_BACK), 0, 1)
+  const axisEnd = new Date(Math.min(to.getFullYear() + 1, thisYear + YEARS_AHEAD), 0, 1)
+  const clip = (d) => new Date(Math.min(axisEnd, Math.max(axisStart, d)))
   const span = axisEnd - axisStart
   const at = (d) => ((d - axisStart) / span) * 100
 
@@ -46,15 +62,20 @@ export function warrantyTimeline(items, soonDays, max = 6) {
   return {
     todayAt: at(now),
     years,
-    rows: rows.map(({ item, start, end }) => ({
-      item,
-      status: getStatus(item.warEnd, soonDays),
-      days: daysLeft(item.warEnd),
-      from: at(start),
-      width: Math.max(at(end) - at(start), 1.5),
-      // כמה מהאחריות כבר עברה, בשביל החלק הכהה של הפס
-      used: Math.min(100, Math.max(0, ((now - start) / (end - start)) * 100)),
-    })),
+    rows: rows.map(({ item, start: realStart, end: realEnd }) => {
+      const start = clip(realStart)
+      const end = clip(realEnd)
+      return {
+        item,
+        status: getStatus(item.warEnd, soonDays),
+        days: daysLeft(item.warEnd),
+        from: at(start),
+        width: Math.max(at(end) - at(start), 1.5),
+        // כמה מהאחריות כבר עברה, בשביל החלק הכהה של הפס
+        used: end > start ? Math.min(100, Math.max(0, ((now - start) / (end - start)) * 100)) : 100,
+        beyond: realEnd > axisEnd, // נמשך אחרי סוף הציר
+      }
+    }),
   }
 }
 

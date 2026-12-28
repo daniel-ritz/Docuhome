@@ -1,30 +1,36 @@
-import { Fragment } from 'react'
 import { Link } from 'react-router-dom'
-import { formatDate } from '../lib/dates.js'
+import { relativeDays } from '../lib/dates.js'
 import Icon from './Icon.jsx'
 
-export default function SoonBanner({ products }) {
-  if (!products.length) return null
+// reminders: אחריות וביטוחים שנגמרים בקרוב, מ-reminderList
+export default function SoonBanner({ reminders }) {
+  if (!reminders.length) return null
+  const more = reminders.length - 3
   return (
     <div
-      role="alert"
+      role="status"
       className="flex flex-wrap items-center justify-between gap-md rounded-lg bg-warning-container px-5 py-md text-on-warning-container"
     >
-      <div className="flex min-w-0 items-center gap-3">
+      <div className="flex min-w-0 items-start gap-3">
         <Icon name="notifications_active" size={22} />
-        <span className="text-body-md">
-          שימו לב: ל-{products.length === 1 ? 'מוצר אחד' : `${products.length} מוצרים`} פגה האחריות בקרוב —{' '}
-          {products.slice(0, 3).map((p, i) => (
-            <Fragment key={p.id}>
-              {i > 0 && ' ו'}
-              <strong>{p.name}</strong> ({formatDate(p.warEnd)})
-            </Fragment>
-          ))}
-          {products.length > 3 && ' ועוד'}.
-        </span>
+        <div className="flex min-w-0 flex-col gap-xs">
+          <span className="text-label-lg">כדאי לטפל בקרוב</span>
+          <ul className="flex flex-col gap-0.5 text-body-md">
+            {reminders.slice(0, 3).map((r) => (
+              <li key={`${r.product.id}-${r.insurance}`} className="break-words">
+                {r.insurance ? 'הביטוח' : 'האחריות'} של{' '}
+                <Link to={`/product/${r.product.id}`} className="font-semibold underline-offset-4 hover:underline">
+                  {r.product.name}
+                </Link>{' '}
+                {r.insurance ? 'נגמר' : 'נגמרת'} {relativeDays(r.days)}
+              </li>
+            ))}
+            {more > 0 && <li>{more === 1 ? 'ועוד אחד' : `ועוד ${more}`}</li>}
+          </ul>
+        </div>
       </div>
-      <Link to="/reminders" className="shrink-0 text-label-lg underline">
-        לצפייה בתזכורות
+      <Link to="/reminders" className="shrink-0 py-sm text-label-lg underline">
+        לכל התזכורות
       </Link>
     </div>
   )

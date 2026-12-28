@@ -9,8 +9,8 @@ const LoginScene = lazy(() => import('../components/LoginScene.jsx'))
 
 const FEATURES = [
   { icon: 'receipt_long', title: 'סריקת קבלות חכמה', text: 'חילוץ אוטומטי של חנות, מחיר ותאריך רכישה.' },
-  { icon: 'notifications_active', title: 'התראות בזמן אמת', text: 'תזכורת מסודרת לפני פקיעת אחריות או ביטוח.' },
-  { icon: 'family_restroom', title: 'שיתוף משפחתי', text: 'גישה משותפת לכל בני הבית מכל מקום.' },
+  { icon: 'notifications_active', title: 'תזכורות במייל', text: 'תזכורת מסודרת לפני שאחריות או ביטוח נגמרים.' },
+  { icon: 'build', title: 'טכנאים ותיקונים', text: 'מספרי השירות והיסטוריית התיקונים של כל מוצר.' },
 ]
 
 export default function LoginPage() {
