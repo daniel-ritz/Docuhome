@@ -20,7 +20,7 @@ export default function ProductPhoto({ product }) {
   ].filter(([, value]) => value)
   return (
     <Card className="flex min-w-0 flex-col overflow-hidden lg:col-span-7">
-      <div className="relative aspect-[16/10] overflow-hidden bg-surface-container-low">
+      <div className="relative aspect-[4/3] sm:aspect-[16/10] overflow-hidden bg-surface-container-low">
         <ProductMedia product={product} alt={product.name} iconSize={112} />
         <div className="absolute bottom-3 left-3 flex gap-sm">
           {product.photo && (

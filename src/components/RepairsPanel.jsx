@@ -6,8 +6,9 @@ import { formatMoney } from '../lib/products.js'
 import Button from './Button.jsx'
 import Dialog from './Dialog.jsx'
 import { TextField } from './Field.jsx'
+import Icon from './Icon.jsx'
 
-function Repair({ repair, latest }) {
+function Repair({ repair, latest, onRemove }) {
   return (
     <li className="relative flex flex-wrap items-start justify-between gap-md rounded-lg border border-outline-variant bg-surface-container-low p-md">
       <span
@@ -20,11 +21,21 @@ function Repair({ repair, latest }) {
         <h3 className="break-words text-title-md text-on-surface">{repair.desc || 'תיקון'}</h3>
         {repair.who && <p className="text-body-md text-on-surface-variant">טכנאי: {repair.who}</p>}
       </div>
-      {repair.cost && (
-        <span className="rounded-full border border-outline-variant bg-surface px-3 py-xs text-label-lg tabular-nums text-on-surface">
-          {formatMoney(repair.cost)}
-        </span>
-      )}
+      <div className="flex items-center gap-xs">
+        {repair.cost && (
+          <span className="rounded-full border border-outline-variant bg-surface px-3 py-xs text-label-lg tabular-nums text-on-surface">
+            {formatMoney(repair.cost)}
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label="מחיקת תיקון"
+          className="flex h-11 w-11 items-center justify-center rounded-md text-outline hover:text-error"
+        >
+          <Icon name="delete" size={18} />
+        </button>
+      </div>
     </li>
   )
 }
@@ -33,6 +44,7 @@ export default function RepairsPanel({ product }) {
   const { updateItem } = useData()
   const toast = useToast()
   const [adding, setAdding] = useState(false)
+  const [removing, setRemoving] = useState(null)
   const repairs = [...(product.repairs || [])].sort((a, b) => (b.date || '').localeCompare(a.date || ''))
 
   const add = async (form) => {
@@ -50,9 +62,28 @@ export default function RepairsPanel({ product }) {
     }
   }
 
+  const total = repairs.reduce((sum, r) => sum + (Number(r.cost) || 0), 0)
+
+  const remove = async () => {
+    const target = JSON.stringify(removing)
+    setRemoving(null)
+    try {
+      await updateItem(product.id, (p) => {
+        const index = (p.repairs || []).findIndex((r) => JSON.stringify(r) === target)
+        if (index >= 0) p.repairs.splice(index, 1)
+      })
+      toast('התיקון נמחק')
+    } catch {
+      toast('המחיקה נכשלה')
+    }
+  }
+
   return (
     <div className="flex flex-col gap-md">
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-between gap-sm">
+        <span className="text-body-md text-on-surface-variant">
+          {total > 0 && <>סך הכל שולם על תיקונים: <strong className="tabular-nums text-on-surface">{formatMoney(total)}</strong></>}
+        </span>
         <Button variant="soft" icon="add" iconSize={18} onClick={() => setAdding(true)}>
           תיעוד תיקון חדש
         </Button>
@@ -60,11 +91,18 @@ export default function RepairsPanel({ product }) {
       {repairs.length ? (
         <ol className="relative flex flex-col gap-md border-r-2 border-outline-variant pr-lg">
           {repairs.map((repair, i) => (
-            <Repair key={i} repair={repair} latest={i === 0} />
+            <Repair key={i} repair={repair} latest={i === 0} onRemove={() => setRemoving(repair)} />
           ))}
         </ol>
       ) : (
         <p className="text-body-md text-on-surface-variant">עוד לא תועדו תיקונים.</p>
+      )}
+      {removing && (
+        <Dialog title="מחיקת תיקון" okText="כן, למחוק" danger onClose={() => setRemoving(null)} onSubmit={remove}>
+          <p className="text-body-lg">
+            למחוק את <strong>{removing.desc || 'התיקון'}</strong> מהיסטוריית התיקונים?
+          </p>
+        </Dialog>
       )}
       {adding && (
         <Dialog title="תיעוד תיקון חדש" okText="שמירה" onClose={() => setAdding(false)} onSubmit={add}>

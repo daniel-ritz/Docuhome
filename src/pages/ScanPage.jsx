@@ -31,7 +31,7 @@ function ReceiptCard({ form, receipt }) {
   return (
     <Card className="flex min-w-0 flex-col gap-5 p-md sm:p-lg lg:col-span-5">
       <div className="flex flex-wrap items-center justify-between gap-sm">
-        <h2 className="font-heading text-headline-sm text-on-surface">תמונת הקבלה שנסרקה</h2>
+        <h2 className="font-heading text-headline-sm text-on-surface">{receipt ? 'הקבלה שהעליתם' : 'שלב 1: מעלים קבלה'}</h2>
         {draft.scanned && (
           <Badge tone="soft" icon="auto_awesome">
             סריקת AI הושלמה
@@ -144,14 +144,16 @@ export default function ScanPage() {
         title="סריקת קבלה חכמה"
         subtitle="העלו תמונה של הקבלה והמערכת תזהה ותמלא עבורכם את כל הפרטים."
         actions={
-          <FilePicker
-            disabled={busy}
-            onFiles={(files) => addFiles(files, { main: true })}
-            className={buttonClass('secondary')}
-          >
-            <Icon name="upload_file" className="text-primary" />
-            <span>{receipt ? 'החלפת תמונת קבלה' : 'העלאת קבלה'}</span>
-          </FilePicker>
+          receipt && (
+            <FilePicker
+              disabled={busy}
+              onFiles={(files) => addFiles(files, { main: true })}
+              className={buttonClass('secondary')}
+            >
+              <Icon name="upload_file" className="text-primary" />
+              <span>החלפת תמונת קבלה</span>
+            </FilePicker>
+          )
         }
       />
       <div className="grid grid-cols-1 items-start gap-lg lg:grid-cols-12 lg:gap-xl">
@@ -159,9 +161,9 @@ export default function ScanPage() {
         <Card className="flex min-w-0 flex-col gap-lg p-md sm:p-xl lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant pb-md">
             <div className="flex flex-col gap-xs">
-              <h2 className="font-heading text-headline-md text-on-surface">פרטים שמולאו אוטומטית</h2>
+              <h2 className="font-heading text-headline-md text-on-surface">{draft.scanned ? 'פרטים שמולאו אוטומטית' : receipt ? 'פרטי המוצר' : 'שלב 2: בודקים ושומרים'}</h2>
               <p className="text-body-md text-on-surface-variant">
-                {draft.scanned ? 'בדקו שהפרטים תואמים לקבלה ואשרו את השמירה.' : 'העלו קבלה והפרטים יופיעו כאן.'}
+                {draft.scanned ? 'בדקו שהפרטים תואמים לקבלה ואשרו את השמירה.' : 'הפרטים יתמלאו כאן לבד אחרי הסריקה. אפשר גם להקליד.'}
               </p>
             </div>
             {draft.scanned && (
@@ -172,7 +174,7 @@ export default function ScanPage() {
           </div>
           <form onSubmit={save} noValidate className="flex flex-col gap-5">
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-              <TextField label="שם המוצר שזוהה" aria-invalid={nameMissing} {...field('name')} />
+              <TextField label="שם המוצר" aria-invalid={nameMissing} {...field('name')} />
               <CategorySelect value={draft.cat} onChange={setField} highlight={draft.scanned} style={delay('cat')} />
               <TextField label="חנות" {...field('store')} />
               <TextField label="מחיר כולל מע״מ (₪)" type="number" {...field('price')} />

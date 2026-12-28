@@ -7,7 +7,7 @@ import PlanSettings from '../components/PlanSettings.jsx'
 export default function SettingsPage() {
   return (
     <div className="flex max-w-4xl flex-col gap-lg">
-      <PageHeader title="הגדרות חשבון" subtitle="ניהול פרופיל אישי, אבטחה, שיתוף עם בני הבית, גיבוי מסמכים ומסלול מנוי." />
+      <PageHeader title="הגדרות חשבון" subtitle="פרופיל, סיסמה, כניסה עם זיהוי פנים, גיבוי ומסלול." />
       <ProfileSettings />
       <PasswordSettings />
       <FaceSettings />

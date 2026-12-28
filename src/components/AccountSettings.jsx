@@ -34,7 +34,7 @@ export function ProfileSettings() {
         <div className="grid grid-cols-1 gap-md md:grid-cols-3">
           <TextField label="שם מלא" name="name" autoComplete="name" defaultValue={displayName} />
           <TextField label="אימייל" name="email" type="email" placeholder="name@example.com" defaultValue={profile.email ?? user?.email} />
-          <TextField label="טלפון להתראות" name="phone" type="tel" placeholder="05X-XXXXXXX" defaultValue={profile.phone} />
+          <TextField label="טלפון" name="phone" type="tel" placeholder="05X-XXXXXXX" defaultValue={profile.phone} />
         </div>
         <Button type="submit" className="self-start">
           שמירת פרופיל
