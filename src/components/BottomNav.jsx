@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom'
 import { useNavigation } from '../hooks/useNavigation.js'
 import Icon from './Icon.jsx'
+import { t } from '../lib/i18n.js'
 
 // תפריט תחתון, בנייד בלבד
 export default function BottomNav() {
   const links = useNavigation()
   return (
     <nav
-      aria-label="תפריט ראשי"
+      aria-label={t('תפריט ראשי')}
       className="fixed inset-x-0 bottom-0 z-40 flex border-t border-outline-variant bg-surface px-xs pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       {links.map((link) => (

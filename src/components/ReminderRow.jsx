@@ -4,13 +4,14 @@ import { formatDate, relativeDays } from '../lib/dates.js'
 import { getCategory, getStatus } from '../lib/products.js'
 import Badge from './Badge.jsx'
 import Icon from './Icon.jsx'
+import { rich, t } from '../lib/i18n.js'
 
 export default function ReminderRow({ product, insurance, endDate, days }) {
   const { soonDays } = useData()
   const status = getStatus(endDate, soonDays)
   const valid = status.key === 'valid'
   const expired = status.key === 'expired'
-  const source = insurance ? [product.insCo || 'פוליסה', product.insNo].filter(Boolean).join(' ') : product.store || getCategory(product.cat).name
+  const source = insurance ? [product.insCo || t('פוליסה'), product.insNo].filter(Boolean).join(' ') : product.store || t(getCategory(product.cat).name)
 
   return (
     <Link
@@ -26,11 +27,13 @@ export default function ReminderRow({ product, insurance, endDate, days }) {
         <div className="flex min-w-0 flex-col gap-xs">
           <div className="flex flex-wrap items-center gap-sm">
             <h3 className="min-w-0 break-words text-title-md text-on-surface">{product.name}</h3>
-            <Badge tone={insurance ? 'soft' : 'neutral'}>{insurance ? 'ביטוח' : 'אחריות'}</Badge>
+            <Badge tone={insurance ? 'soft' : 'neutral'}>{insurance ? t('ביטוח') : t('אחריות')}</Badge>
           </div>
           <p className="text-body-md text-on-surface-variant">
-            {source} • {expired ? 'פג ב-' : 'בתוקף עד '}
-            <span className="tabular-nums">{formatDate(endDate)}</span>
+            {source} •{' '}
+            {rich(expired ? 'פג ב-{date}' : 'בתוקף עד {date}', {
+              date: <span className="tabular-nums">{formatDate(endDate)}</span>,
+            })}
           </p>
         </div>
       </div>

@@ -5,6 +5,7 @@ import PhoneCard, { ExpiredCode, PhoneMessage } from '../components/PhoneCard.js
 import { usePhoneCode } from '../hooks/usePhoneCode.js'
 import { authErrorText, passkeyErrorText, passkeysSupported } from '../lib/authErrors.js'
 import { createTemporaryClient } from '../lib/supabase.js'
+import { t } from '../lib/i18n.js'
 
 // נפתח בטלפון אחרי סריקת ה-QR של מסך הכניסה: מאשרים, והמחשב נכנס לחשבון
 export default function PhoneLoginPage() {
@@ -19,7 +20,7 @@ export default function PhoneLoginPage() {
 
   const approve = async (session, method) => {
     const { data, error } = await client.rpc('qr_approve', { p_code: code, p_refresh: session.refresh_token })
-    if (error || !data) return showError('הקוד פג תוקף. רעננו את דף הכניסה במחשב וסרקו שוב')
+    if (error || !data) return showError(t('הקוד פג תוקף. רעננו את דף הכניסה במחשב וסרקו שוב'))
     setMessage(null)
     setApproved(method)
   }
@@ -36,9 +37,9 @@ export default function PhoneLoginPage() {
 
   const withFace = () =>
     run(async () => {
-      if (!passkeysSupported()) return showError('הדפדפן בטלפון לא תומך בזיהוי פנים. אשרו עם אימייל וסיסמה')
+      if (!passkeysSupported()) return showError(t('הדפדפן בטלפון לא תומך בזיהוי פנים. אשרו עם אימייל וסיסמה'))
       const { data, error } = await client.auth.signInWithPasskey()
-      if (error || !data?.session) return showError(error ? passkeyErrorText(error) : 'האישור נכשל. נסו שוב')
+      if (error || !data?.session) return showError(error ? passkeyErrorText(error) : t('האישור נכשל. נסו שוב'))
       await approve(data.session, 'face')
     })
 
@@ -60,15 +61,15 @@ export default function PhoneLoginPage() {
       const { error } = await client.auth.registerPasskey()
       if (error) return showError(passkeyErrorText(error))
       setApproved('face')
-      setMessage({ text: 'זיהוי פנים הוגדר. בפעם הבאה רק סורקים ומאשרים', ok: true })
+      setMessage({ text: t('זיהוי פנים הוגדר. בפעם הבאה רק סורקים ומאשרים'), ok: true })
     })
 
   if (approved)
     return (
-      <PhoneCard icon="check_circle" title="המחשב נכנס לחשבון ✓" subtitle="אפשר לסגור את הדף הזה.">
+      <PhoneCard icon="check_circle" title={t('המחשב נכנס לחשבון ✓')} subtitle={t('אפשר לסגור את הדף הזה.')}>
         {approved === 'password' && passkeysSupported() && (
           <Button variant="soft" className="w-full py-3" disabled={busy} onClick={registerFace}>
-            להגדיר זיהוי פנים בטלפון הזה לפעם הבאה
+            {t('להגדיר זיהוי פנים בטלפון הזה לפעם הבאה')}
           </Button>
         )}
         <PhoneMessage message={message} />
@@ -76,26 +77,26 @@ export default function PhoneLoginPage() {
     )
 
   return (
-    <PhoneCard icon="computer" title="כניסה ל-DocuHome במחשב" subtitle="מאשרים כאן, והמחשב נכנס לחשבון שלכם">
+    <PhoneCard icon="computer" title={t('כניסה ל-DocuHome במחשב')} subtitle={t('מאשרים כאן, והמחשב נכנס לחשבון שלכם')}>
       <Button icon="face" iconSize={22} className="w-full py-3" disabled={busy} onClick={withFace}>
-        אישור עם זיהוי פנים
+        {t('אישור עם זיהוי פנים')}
       </Button>
-      <details className="text-right">
+      <details className="text-start">
         <summary className="cursor-pointer py-sm text-center text-label-md text-primary">
-          עוד לא הגדרתם זיהוי פנים? אישור עם אימייל וסיסמה
+          {t('עוד לא הגדרתם זיהוי פנים? אישור עם אימייל וסיסמה')}
         </summary>
         <form onSubmit={withPassword} className="mt-3 flex flex-col gap-3" noValidate>
-          <input name="email" type="email" autoComplete="email" aria-label="אימייל" placeholder="אימייל" className={inputClass()} />
+          <input name="email" type="email" autoComplete="email" aria-label={t('אימייל')} placeholder={t('אימייל')} className={inputClass()} />
           <input
             name="password"
             type="password"
             autoComplete="current-password"
-            aria-label="סיסמה"
-            placeholder="סיסמה"
+            aria-label={t('סיסמה')}
+            placeholder={t('סיסמה')}
             className={inputClass()}
           />
           <Button type="submit" variant="secondary" className="w-full py-3" disabled={busy}>
-            אישור
+            {t('אישור')}
           </Button>
         </form>
       </details>

@@ -7,6 +7,7 @@ import PageHeader from '../components/PageHeader.jsx'
 import ProductFilters from '../components/ProductFilters.jsx'
 import { useData } from '../context/DataContext.jsx'
 import { DOC_KINDS, documentTitle, isImage } from '../lib/products.js'
+import { t } from '../lib/i18n.js'
 
 const kindOf = (file) => (DOC_KINDS[file.kind] ? file.kind : 'other')
 
@@ -17,7 +18,7 @@ function DocumentRow({ file, product, onOpen }) {
     <button
       type="button"
       onClick={onOpen}
-      className="lift flex w-full min-w-0 items-center gap-md rounded-lg border border-outline-variant bg-surface p-3 text-right"
+      className="lift flex w-full min-w-0 items-center gap-md rounded-lg border border-outline-variant bg-surface p-3 text-start"
     >
       <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md bg-primary-soft text-primary">
         {url ? <img src={url} alt="" loading="lazy" className="h-full w-full object-cover" /> : <Icon name={fileIcon(file)} size={26} />}
@@ -55,11 +56,11 @@ export default function DocumentsPage() {
   return (
     <>
       <PageHeader
-        title="מסמכים שמורים"
-        subtitle="כל הקבלות, תעודות האחריות והפוליסות, מכל המוצרים."
+        title={t('מסמכים שמורים')}
+        subtitle={t('כל הקבלות, תעודות האחריות והפוליסות, מכל המוצרים.')}
         actions={
           <Button to="/add" icon="add">
-            הוספת מוצר
+            {t('הוספת מוצר')}
           </Button>
         }
       />
@@ -70,7 +71,7 @@ export default function DocumentsPage() {
           category={kind}
           onCategory={setKind}
           categories={kinds}
-          placeholder="חיפוש לפי מסמך, מוצר או חנות..."
+          placeholder={t('חיפוש לפי מסמך, מוצר או חנות...')}
         />
       )}
       {visible.length > 0 ? (
@@ -81,7 +82,7 @@ export default function DocumentsPage() {
         </section>
       ) : (
         <Card className="p-xl text-center text-on-surface-variant">
-          {documents.length ? 'לא נמצאו מסמכים שמתאימים לחיפוש.' : 'עוד אין מסמכים. הוסיפו מוצר עם קבלה והיא תישמר כאן.'}
+          {documents.length ? t('לא נמצאו מסמכים שמתאימים לחיפוש.') : t('עוד אין מסמכים. הוסיפו מוצר עם קבלה והיא תישמר כאן.')}
         </Card>
       )}
       {opened && <DocumentDialog {...opened} onClose={() => setOpened(null)} />}

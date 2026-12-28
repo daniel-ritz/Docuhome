@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { supabase } from '../lib/supabase.js'
 import { removeFiles, signPaths } from '../lib/storage.js'
 import { useAuth } from './AuthContext.jsx'
+import { t } from '../lib/i18n.js'
 
 const DataContext = createContext(null)
 export const useData = () => useContext(DataContext)
@@ -82,7 +83,7 @@ export function DataProvider({ children }) {
         setReadyFor(userId)
       } catch (e) {
         if (!active) return
-        setLoadError(`לא הצלחתי לטעון את הנתונים: ${e?.message || ''}`)
+        setLoadError(t('לא הצלחתי לטעון את הנתונים: {message}', { message: e?.message || '' }))
         supabase.auth.signOut({ scope: 'local' })
       }
     })()
@@ -118,7 +119,7 @@ export function DataProvider({ children }) {
   const updateItem = useCallback(
     async (id, change) => {
       const current = getItem(id)
-      if (!current) throw new Error('המוצר לא נמצא')
+      if (!current) throw new Error(t('המוצר לא נמצא'))
       const copy = structuredClone(current)
       change(copy)
       await saveItem(copy)

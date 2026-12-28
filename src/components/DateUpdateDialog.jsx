@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import { formatDate } from '../lib/dates.js'
+import { rich, t } from '../lib/i18n.js'
 import Dialog from './Dialog.jsx'
 import { TextField } from './Field.jsx'
 
 const TEXTS = {
-  warEnd: { title: 'לעדכן את תאריך סיום האחריות?', found: 'לפי המסמך, האחריות בתוקף עד', label: 'תאריך סיום האחריות החדש' },
-  insEnd: { title: 'לעדכן את תאריך סיום הביטוח?', found: 'לפי המסמך, הביטוח בתוקף עד', label: 'תאריך סיום הביטוח החדש' },
+  warEnd: { title: 'לעדכן את תאריך סיום האחריות?', found: 'לפי המסמך, האחריות בתוקף עד {date}.', label: 'תאריך סיום האחריות החדש' },
+  insEnd: { title: 'לעדכן את תאריך סיום הביטוח?', found: 'לפי המסמך, הביטוח בתוקף עד {date}.', label: 'תאריך סיום הביטוח החדש' },
 }
+
+const bold = (date) => <strong className="tabular-nums">{formatDate(date)}</strong>
 
 function DateQuestion({ update, onAccept, onSkip }) {
   const { key, current, value, months } = update
@@ -20,24 +23,20 @@ function DateQuestion({ update, onAccept, onSkip }) {
   }
 
   return (
-    <Dialog title={text.title} okText="כן, לעדכן" closeText="להשאיר כמו שהיה" onClose={onSkip} onSubmit={submit}>
+    <Dialog title={t(text.title)} okText={t('כן, לעדכן')} closeText={t('להשאיר כמו שהיה')} onClose={onSkip} onSubmit={submit}>
       <p className="text-body-lg">
-        {value ? (
-          <>
-            {text.found} <strong className="tabular-nums">{formatDate(value)}</strong>.
-          </>
-        ) : (
-          `במסמך כתובה אחריות ל-${months} חודשים, בלי תאריך סיום. אם זו הארכה, כתבו עד מתי היא בתוקף.`
-        )}{' '}
-        התאריך ששמור עכשיו: <strong className="tabular-nums">{formatDate(current)}</strong>.
+        {value
+          ? rich(text.found, { date: bold(value) })
+          : t('במסמך כתובה אחריות ל-{months} חודשים, בלי תאריך סיום. אם זו הארכה, כתבו עד מתי היא בתוקף.', { months })}{' '}
+        {rich('התאריך ששמור עכשיו: {date}.', { date: bold(current) })}
       </p>
-      <TextField label={text.label} type="date" name="date" defaultValue={value} aria-invalid={missing} onChange={() => setMissing(false)} />
+      <TextField label={t(text.label)} type="date" name="date" defaultValue={value} aria-invalid={missing} onChange={() => setMissing(false)} />
       {missing && (
         <p role="alert" className="text-label-md text-error">
-          צריך לבחור תאריך
+          {t('צריך לבחור תאריך')}
         </p>
       )}
-      <p className="text-label-md text-on-surface-variant">התזכורות יגיעו לפי התאריך שיישמר.</p>
+      <p className="text-label-md text-on-surface-variant">{t('התזכורות יגיעו לפי התאריך שיישמר.')}</p>
     </Dialog>
   )
 }

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import Icon from '../Icon.jsx'
+import { t } from '../../lib/i18n.js'
 
 const BASICS = [
   { icon: 'payments', title: '₪0 לחודש', text: 'המסלול החינמי מיועד לעד 15 מוצרים ומסמכים. לא צריך כרטיס אשראי.' },
@@ -11,13 +12,13 @@ export function LandingBasics() {
   return (
     <section className="bg-inverse-surface text-inverse-on-surface">
       <div className="mx-auto flex max-w-[1240px] flex-col gap-xl px-page py-section lg:gap-16 lg:py-24">
-        <h2 className="text-balance font-heading text-display-lg-mobile lg:text-display-md">מוכן לשימוש מהיום הראשון</h2>
+        <h2 className="text-balance font-heading text-display-lg-mobile lg:text-display-md">{t('מוכן לשימוש מהיום הראשון')}</h2>
         <ul className="grid gap-xl md:grid-cols-3 lg:gap-16">
           {BASICS.map((b) => (
             <li key={b.title} className="flex flex-col gap-sm">
               <Icon name={b.icon} size={44} className="mb-sm text-inverse-primary" />
-              <h3 className="font-heading text-headline-lg">{b.title}</h3>
-              <p className="text-pretty text-lead">{b.text}</p>
+              <h3 className="font-heading text-headline-lg">{t(b.title)}</h3>
+              <p className="text-pretty text-lead">{t(b.text)}</p>
             </li>
           ))}
         </ul>
@@ -37,15 +38,15 @@ const QUESTIONS = [
 export function LandingFaq() {
   return (
     <section id="faq" className="mx-auto grid max-w-[1240px] gap-lg px-page py-section lg:grid-cols-[5fr_7fr] lg:gap-20 lg:py-24">
-      <h2 className="font-heading text-display-lg-mobile text-on-surface lg:text-display-md">שאלות נפוצות</h2>
+      <h2 className="font-heading text-display-lg-mobile text-on-surface lg:text-display-md">{t('שאלות נפוצות')}</h2>
       <div className="border-t border-outline-variant">
         {QUESTIONS.map(({ q, a }) => (
           <details key={q} className="landing-faq border-b border-outline-variant">
             <summary className="flex cursor-pointer items-center justify-between gap-md py-lg font-heading text-headline-sm text-on-surface hover:text-primary">
-              {q}
+              {t(q)}
               <Icon name="expand_more" size={26} className="text-primary transition-transform duration-enter" />
             </summary>
-            <p className="max-w-[60ch] text-pretty pb-lg text-body-lg text-on-surface-variant">{a}</p>
+            <p className="max-w-[60ch] text-pretty pb-lg text-body-lg text-on-surface-variant">{t(a)}</p>
           </details>
         ))}
       </div>
@@ -56,29 +57,29 @@ export function LandingFaq() {
 export function LandingEnd() {
   return (
     <>
-      <section className="bg-primary text-on-primary">
+      <section className="landing-end bg-primary text-on-primary">
         <div className="mx-auto flex max-w-[1240px] flex-col items-start gap-xl px-page py-16 lg:flex-row lg:items-end lg:justify-between lg:py-28">
           <h2 className="text-balance font-heading text-display-xl">
-            קניתם משהו לבית?
+            {t('קניתם משהו לבית?')}
             <br />
-            שמרו כאן את הקבלה.
+            {t('שמרו כאן את הקבלה.')}
           </h2>
           <Link
             to="/login"
             state={{ signup: true }}
             className="inline-flex min-h-[56px] shrink-0 items-center rounded-md bg-on-primary px-xl text-title-md text-primary transition-transform duration-state hover:-translate-y-0.5"
           >
-            פתיחת חשבון בחינם
+            {t('פתיחת חשבון בחינם')}
           </Link>
         </div>
       </section>
       <footer className="bg-background">
         <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-md px-page py-xl text-body-md text-on-surface-variant">
-          <span>DocuHome, פרויקט בקורס Vibe Coding</span>
-          <nav aria-label="קישורים בתחתית" className="flex gap-lg">
-            <a href="#film" className="py-3 hover:text-on-surface">הסרטון</a>
-            <a href="#faq" className="py-3 hover:text-on-surface">שאלות</a>
-            <Link to="/login" className="py-3 hover:text-on-surface">כניסה לחשבון</Link>
+          <span>{t('DocuHome, פרויקט בקורס Vibe Coding')}</span>
+          <nav aria-label={t('קישורים בתחתית')} className="flex gap-lg">
+            <a href="#film" className="py-3 hover:text-on-surface">{t('הסרטון')}</a>
+            <a href="#faq" className="py-3 hover:text-on-surface">{t('שאלות')}</a>
+            <Link to="/login" className="py-3 hover:text-on-surface">{t('כניסה לחשבון')}</Link>
           </nav>
         </div>
       </footer>

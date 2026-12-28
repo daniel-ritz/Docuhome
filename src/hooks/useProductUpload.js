@@ -3,6 +3,7 @@ import { useData } from '../context/DataContext.jsx'
 import { useToast } from '../context/ToastContext.jsx'
 import { applyScan, scanDocuments, scanErrorText, setEndDate } from '../lib/scan.js'
 import { useUploads } from './useUploads.js'
+import { t } from '../lib/i18n.js'
 
 // הוספת מסמכים למוצר קיים: העלאה, סריקה ושמירה. ערכים שכבר מולאו לא מוחלפים,
 // ועל תאריך סיום מאוחר יותר שואלים (dateUpdates).
@@ -29,7 +30,7 @@ export function useProductUpload(productId) {
         try {
           result = await scanDocuments(blobs, { name, store, buyDate })
         } catch (e) {
-          outcome = { state: 'error', message: scanErrorText(e, 'הסריקה נכשלה. המסמך נשמר בלי ניתוח.') }
+          outcome = { state: 'error', message: scanErrorText(e, t('הסריקה נכשלה. המסמך נשמר בלי ניתוח.')) }
         }
       }
       await updateItem(productId, (product) => {
@@ -37,15 +38,15 @@ export function useProductUpload(productId) {
         if (!result) return
         const paths = uploaded.map((u) => u.entry.path)
         const { summary, kindName, dateUpdates: later } = applyScan(result, product, paths, false)
-        outcome = { state: 'done', title: `✨ זיהיתי ${kindName}`, message: summary }
+        outcome = { state: 'done', title: t('✨ זיהיתי {kindName}', { kindName }), message: summary }
         updates = later
       })
       setScan(outcome)
       setDateUpdates(updates)
-      toast('המסמך נשמר')
+      toast(t('המסמך נשמר'))
     } catch {
       setScan(null)
-      toast('השמירה נכשלה')
+      toast(t('השמירה נכשלה'))
     } finally {
       setBusy(false)
     }
@@ -56,9 +57,9 @@ export function useProductUpload(productId) {
     skipDate()
     try {
       await updateItem(productId, (product) => setEndDate(product, key, value))
-      toast('התאריך עודכן')
+      toast(t('התאריך עודכן'))
     } catch {
-      toast('השמירה נכשלה')
+      toast(t('השמירה נכשלה'))
     }
   }
 

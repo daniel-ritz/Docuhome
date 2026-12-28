@@ -10,6 +10,7 @@ import DocumentDialog, { fileIcon, fileNote } from './DocumentDialog.jsx'
 import FilePicker from './FilePicker.jsx'
 import Icon from './Icon.jsx'
 import ScanStatus from './ScanStatus.jsx'
+import { t } from '../lib/i18n.js'
 
 export default function DocumentsCard({ product }) {
   const { updateItem } = useData()
@@ -26,16 +27,16 @@ export default function DocumentsCard({ product }) {
         p.files = p.files.filter((f) => f.path !== file.path)
       })
       if (file.path) removeFiles([file.path])
-      toast('המסמך הוסר')
+      toast(t('המסמך הוסר'))
     } catch {
-      toast('השמירה נכשלה')
+      toast(t('השמירה נכשלה'))
     }
   }
 
   return (
     <Card className="flex flex-col gap-md p-md sm:p-lg">
       <div className="flex items-center justify-between gap-sm">
-        <h2 className="font-heading text-headline-sm text-on-surface">מסמכים שמורים</h2>
+        <h2 className="font-heading text-headline-sm text-on-surface">{t('מסמכים שמורים')}</h2>
         <FilePicker
           multiple
           disabled={busy}
@@ -43,13 +44,13 @@ export default function DocumentsCard({ product }) {
           className="inline-flex items-center gap-xs rounded-sm py-sm text-label-md text-primary hover:underline"
         >
           <Icon name="add" size={16} />
-          <span>הוספת מסמך</span>
+          <span>{t('הוספת מסמך')}</span>
         </FilePicker>
       </div>
       <ScanStatus scan={scan} />
       <div className="flex flex-col gap-3">
         {!files.length && (
-          <p className="text-body-md text-on-surface-variant">עוד אין מסמכים. הוסיפו קבלה או תעודת אחריות.</p>
+          <p className="text-body-md text-on-surface-variant">{t('עוד אין מסמכים. הוסיפו קבלה או תעודת אחריות.')}</p>
         )}
         {files.map((file, i) => (
           <div
@@ -68,7 +69,7 @@ export default function DocumentsCard({ product }) {
               onClick={() => setOpened(file)}
               className="shrink-0 p-sm text-label-md text-primary hover:underline"
             >
-              צפייה
+              {t('צפייה')}
             </button>
           </div>
         ))}

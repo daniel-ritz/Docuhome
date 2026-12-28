@@ -1,6 +1,7 @@
 import Icon from './Icon.jsx'
 import { getStatus } from '../lib/products.js'
 import { useData } from '../context/DataContext.jsx'
+import { t } from '../lib/i18n.js'
 
 const TONES = {
   soft: 'bg-primary-soft text-on-primary-soft',
@@ -22,7 +23,7 @@ export function StatusBadge({ endDate, className = '' }) {
   const status = getStatus(endDate, soonDays)
   return (
     <Badge icon={status.icon} className={`${status.badge} ${className}`}>
-      {status.text}
+      {t(status.text)}
     </Badge>
   )
 }

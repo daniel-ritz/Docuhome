@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { phoneLink, qrSvg, randomCode } from '../lib/qr.js'
+import { t } from '../lib/i18n.js'
 
 const POLL_EVERY = 2000
 const CODE_LIFETIME = 150000
@@ -26,7 +27,7 @@ export function useQrLogin({ enabled, onApproved, onError }) {
       if (!active) return
       if (error) {
         setSvg('')
-        setMessage('הכניסה עם QR לא זמינה כרגע')
+        setMessage(t('הכניסה עם QR לא זמינה כרגע'))
         // מנסים שוב רק כשהקוד היה אמור להתחלף
         current = { failed: true, createdAt: Date.now() }
         return
@@ -40,12 +41,12 @@ export function useQrLogin({ enabled, onApproved, onError }) {
       const { data: refreshToken } = await supabase.rpc('qr_take', { p_code: current.code, p_poll: current.poll })
       if (!refreshToken || !active) return
       current = null
-      setMessage('אושר בטלפון, נכנסים…')
+      setMessage(t('אושר בטלפון, נכנסים…'))
       onApproved()
       const { error } = await supabase.auth.refreshSession({ refresh_token: refreshToken })
       if (error && active) {
         setMessage('')
-        onError('הכניסה מהטלפון נכשלה. נסו לסרוק שוב')
+        onError(t('הכניסה מהטלפון נכשלה. נסו לסרוק שוב'))
       }
     }
 

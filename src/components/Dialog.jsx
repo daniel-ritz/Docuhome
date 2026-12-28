@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import Button from './Button.jsx'
 import Icon from './Icon.jsx'
+import { t } from '../lib/i18n.js'
 
 const stop = (e) => e.stopPropagation()
 
@@ -9,7 +10,7 @@ const stop = (e) => e.stopPropagation()
  * חלון קופץ. מוצג כל עוד הרכיב קיים.
  * onSubmit מקבל FormData. בלי okText יש רק כפתור סגירה.
  */
-export default function Dialog({ title, okText, closeText = 'ביטול', danger, onClose, onSubmit, children }) {
+export default function Dialog({ title, okText, closeText = t('ביטול'), danger, onClose, onSubmit, children }) {
   const ref = useRef(null)
   useEffect(() => {
     const el = ref.current
@@ -41,7 +42,7 @@ export default function Dialog({ title, okText, closeText = 'ביטול', danger
           <button
             type="button"
             onClick={onClose}
-            aria-label="סגירה"
+            aria-label={t('סגירה')}
             className="h-11 w-11 shrink-0 rounded-md text-outline hover:bg-surface-container"
           >
             <Icon name="close" />

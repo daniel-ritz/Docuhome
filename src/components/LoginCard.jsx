@@ -11,6 +11,7 @@ import Card from './Card.jsx'
 import { inputClass, Label, TextField } from './Field.jsx'
 import GoogleIcon from './GoogleIcon.jsx'
 import QrLoginBox from './QrLoginBox.jsx'
+import { t } from '../lib/i18n.js'
 
 const TEXT = {
   login: {
@@ -49,15 +50,15 @@ export default function LoginCard({ emailRef }) {
   const showInfo = (value) => setMessage({ text: value, ok: true })
 
   const shown = user
-    ? { text: 'טוען את המסמכים שלך…', ok: true }
+    ? { text: t('טוען את המסמכים שלך…'), ok: true }
     : message || (loadError ? { text: loadError, ok: false } : null)
 
   const submit = async (e) => {
     e.preventDefault()
     clearLoadError()
     const address = email.trim()
-    if (!address || !password) return showError('מלאו אימייל וסיסמה')
-    if (signup && password.length < 8) return showError('הסיסמה צריכה להיות לפחות 8 תווים')
+    if (!address || !password) return showError(t('מלאו אימייל וסיסמה'))
+    if (signup && password.length < 8) return showError(t('הסיסמה צריכה להיות לפחות 8 תווים'))
     setBusy(true)
     setMessage(null)
     loginMethod.current = 'password'
@@ -76,7 +77,7 @@ export default function LoginCard({ emailRef }) {
       rememberAccount()
       if (!data.session) {
         setMode('login')
-        showInfo('שלחנו לך אימייל אישור. לחצו על הקישור שבו ואז התחברו.')
+        showInfo(t('שלחנו לך אימייל אישור. לחצו על הקישור שבו ואז התחברו.'))
       }
     } finally {
       setBusy(false)
@@ -84,8 +85,8 @@ export default function LoginCard({ emailRef }) {
   }
 
   const faceLogin = async () => {
-    if (!passkeysSupported()) return showError('הדפדפן הזה לא תומך בכניסה עם זיהוי פנים')
-    showInfo('אשרו בחלון שנפתח בזיהוי פנים')
+    if (!passkeysSupported()) return showError(t('הדפדפן הזה לא תומך בכניסה עם זיהוי פנים'))
+    showInfo(t('אשרו בחלון שנפתח בזיהוי פנים'))
     loginMethod.current = 'passkey'
     const { error } = await supabase.auth.signInWithPasskey()
     if (error) showError(passkeyErrorText(error))
@@ -94,20 +95,20 @@ export default function LoginCard({ emailRef }) {
   const forgotPassword = async () => {
     const address = email.trim()
     if (!address) {
-      showError('כתבו קודם את כתובת האימייל')
+      showError(t('כתבו קודם את כתובת האימייל'))
       emailRef.current.focus()
       return
     }
     const { error } = await supabase.auth.resetPasswordForEmail(address, { redirectTo: homeUrl })
     if (error) showError(authErrorText(error))
-    else showInfo('שלחנו לך אימייל עם קישור לאיפוס הסיסמה')
+    else showInfo(t('שלחנו לך אימייל עם קישור לאיפוס הסיסמה'))
   }
 
   return (
     <Card className="flex flex-col gap-lg p-lg sm:p-xl">
       <div className="flex flex-col gap-xs">
-        <h2 className="font-heading text-headline-md text-on-surface">{text.title}</h2>
-        <p className="text-body-md text-on-surface-variant">{text.subtitle}</p>
+        <h2 className="font-heading text-headline-md text-on-surface">{t(text.title)}</h2>
+        <p className="text-body-md text-on-surface-variant">{t(text.subtitle)}</p>
       </div>
 
       {isDesktop ? (
@@ -120,37 +121,37 @@ export default function LoginCard({ emailRef }) {
         />
       ) : (
         <Button variant="soft" icon="face" iconSize={22} className="w-full py-3" onClick={faceLogin}>
-          כניסה עם זיהוי פנים
+          {t('כניסה עם זיהוי פנים')}
         </Button>
       )}
 
       <button
         type="button"
         className={buttonClass('secondary', 'w-full py-3')}
-        onClick={() => showError('כניסה עם Google תתווסף בהמשך. בינתיים התחברו עם אימייל וסיסמה.')}
+        onClick={() => showError(t('כניסה עם Google תתווסף בהמשך. בינתיים התחברו עם אימייל וסיסמה.'))}
       >
         <GoogleIcon />
-        <span>המשך עם Google</span>
+        <span>{t('המשך עם Google')}</span>
       </button>
 
       <div className="flex items-center gap-3">
         <div className="h-px flex-1 bg-outline-variant" />
-        <span className="text-label-sm text-outline">או באמצעות אימייל</span>
+        <span className="text-label-sm text-outline">{t('או באמצעות אימייל')}</span>
         <div className="h-px flex-1 bg-outline-variant" />
       </div>
 
       <form className="flex flex-col gap-md" onSubmit={submit} noValidate>
         {signup && (
           <TextField
-            label="שם מלא"
+            label={t('שם מלא')}
             autoComplete="name"
-            placeholder="איך לקרוא לכם?"
+            placeholder={t('איך לקרוא לכם?')}
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
           />
         )}
         <label className="flex flex-col gap-1.5">
-          <Label>כתובת אימייל</Label>
+          <Label>{t('כתובת אימייל')}</Label>
           <input
             ref={emailRef}
             type="email"
@@ -164,11 +165,11 @@ export default function LoginCard({ emailRef }) {
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
             <label htmlFor="password">
-              <Label>סיסמה</Label>
+              <Label>{t('סיסמה')}</Label>
             </label>
             {!signup && (
               <button type="button" onClick={forgotPassword} className="text-label-md text-primary hover:underline">
-                שכחתי סיסמה?
+                {t('שכחתי סיסמה?')}
               </button>
             )}
           </div>
@@ -176,7 +177,7 @@ export default function LoginCard({ emailRef }) {
             id="password"
             type="password"
             autoComplete={signup ? 'new-password' : 'current-password'}
-            placeholder={signup ? 'לפחות 8 תווים' : 'הזינו סיסמה'}
+            placeholder={signup ? t('לפחות 8 תווים') : t('הזינו סיסמה')}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className={inputClass()}
@@ -186,10 +187,10 @@ export default function LoginCard({ emailRef }) {
           {shown?.text}
         </p>
         <Button type="submit" disabled={busy || Boolean(user)} className="w-full py-3">
-          {text.submit}
+          {t(text.submit)}
         </Button>
         <p className="text-center text-body-md text-on-surface-variant">
-          {text.question}{' '}
+          {t(text.question)}{' '}
           <button
             type="button"
             className="text-label-lg text-primary hover:underline"
@@ -198,7 +199,7 @@ export default function LoginCard({ emailRef }) {
               setMessage(null)
             }}
           >
-            {text.other}
+            {t(text.other)}
           </button>
         </p>
       </form>

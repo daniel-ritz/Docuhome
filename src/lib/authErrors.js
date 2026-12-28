@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 const AUTH = [
   [/Invalid login credentials/i, 'האימייל או הסיסמה לא נכונים'],
   [/Email not confirmed/i, 'צריך לאשר את כתובת האימייל. בדקו את תיבת הדואר (גם בספאם)'],
@@ -13,11 +14,14 @@ const PASSKEY = [
   [/not found|no passkey|credential/i, 'לא מצאתי זיהוי פנים שמור לחשבון. היכנסו עם סיסמה והוסיפו אותו בהגדרות'],
 ]
 
-const find = (list, message) => list.find(([pattern]) => pattern.test(message))?.[1]
+const find = (list, message) => {
+  const match = list.find(([pattern]) => pattern.test(message))
+  return match && t(match[1])
+}
 
 export const authErrorText = (error) => {
   const message = String(error?.message || '')
-  return find(AUTH, message) || message || 'משהו השתבש. נסו שוב'
+  return find(AUTH, message) || message || t('משהו השתבש. נסו שוב')
 }
 export const passkeyErrorText = (error) => find(PASSKEY, String(error?.message || '')) || authErrorText(error)
 

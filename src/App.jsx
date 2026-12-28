@@ -6,6 +6,7 @@ import { AuthProvider } from './context/AuthContext.jsx'
 import { DataProvider } from './context/DataContext.jsx'
 import { FaceSetupProvider } from './context/FaceSetupContext.jsx'
 import { ToastProvider } from './context/ToastContext.jsx'
+import { useLang } from './lib/appearance.js'
 import AddProductPage from './pages/AddProductPage.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
 import DocumentsPage from './pages/DocumentsPage.jsx'
@@ -32,6 +33,7 @@ function AccountProviders() {
 }
 
 export default function App() {
+  useLang() // החלפת שפה מציירת מחדש את כל המסכים
   return (
     <ToastProvider>
       <BrowserRouter>

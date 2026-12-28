@@ -1,5 +1,6 @@
 import { supabase } from './supabase.js'
 import { pdfToImage, shrinkImage } from './files.js'
+import { t } from './i18n.js'
 
 const DAY_SECONDS = 60 * 60 * 24
 const MAX_PDF = 8e6
@@ -21,8 +22,8 @@ export const removeFiles = (paths) =>
  */
 export async function uploadDocument(file, userId) {
   const image = file.type.startsWith('image/')
-  if (!image && file.type !== 'application/pdf') throw new Error('אפשר להעלות רק תמונות או PDF')
-  if (!image && file.size > MAX_PDF) throw new Error('קובץ ה-PDF גדול מדי (עד 8MB)')
+  if (!image && file.type !== 'application/pdf') throw new Error(t('אפשר להעלות רק תמונות או PDF'))
+  if (!image && file.size > MAX_PDF) throw new Error(t('קובץ ה-PDF גדול מדי (עד 8MB)'))
 
   let blob = file
   if (image) {

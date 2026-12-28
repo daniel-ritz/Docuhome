@@ -46,6 +46,10 @@ const colors = [
   'inverse-surface',
   'inverse-on-surface',
   'inverse-primary',
+  'paper',
+  'on-paper',
+  'logo',
+  'logo-side',
 ]
 
 // שם הסגנון: [ריווח אותיות, משקל]

@@ -1,6 +1,7 @@
 import Button from './Button.jsx'
 import Card, { IconBadge } from './Card.jsx'
 import Icon from './Icon.jsx'
+import { t } from '../lib/i18n.js'
 
 export default function ProductNotFound() {
   return (
@@ -9,10 +10,10 @@ export default function ProductNotFound() {
         <Icon name="search_off" size={28} />
       </IconBadge>
       <div className="flex flex-col gap-xs">
-        <h1 className="font-heading text-headline-md text-on-surface">המוצר לא נמצא</h1>
-        <p className="text-body-md text-on-surface-variant">אולי הוא נמחק, או שהקישור לא מלא.</p>
+        <h1 className="font-heading text-headline-md text-on-surface">{t('המוצר לא נמצא')}</h1>
+        <p className="text-body-md text-on-surface-variant">{t('אולי הוא נמחק, או שהקישור לא מלא.')}</p>
       </div>
-      <Button to="/">חזרה ללוח הבקרה</Button>
+      <Button to="/">{t('חזרה ללוח הבקרה')}</Button>
     </Card>
   )
 }

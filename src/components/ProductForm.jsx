@@ -7,6 +7,7 @@ import FileList from './FileList.jsx'
 import FilePicker from './FilePicker.jsx'
 import Icon from './Icon.jsx'
 import ScanStatus from './ScanStatus.jsx'
+import { t } from '../lib/i18n.js'
 
 const WARRANTY_YEARS = [
   [1, 'שנה'],
@@ -21,12 +22,12 @@ function AddMore({ busy, onFiles }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-sm">
       <div className="flex flex-col gap-0.5">
-        <Label>מסמכים נוספים (לא חובה)</Label>
-        <p className="text-label-md text-on-surface-variant">תעודת אחריות או הוראות הפעלה. נזהה מהן גם טלפונים של שירות ותיקונים.</p>
+        <Label>{t('מסמכים נוספים (לא חובה)')}</Label>
+        <p className="text-label-md text-on-surface-variant">{t('תעודת אחריות או הוראות הפעלה. נזהה מהן גם טלפונים של שירות ותיקונים.')}</p>
       </div>
       <FilePicker multiple disabled={busy} onFiles={onFiles} className={buttonClass('soft', 'min-h-[44px]')}>
         <Icon name="add_photo_alternate" size={18} />
-        <span>הוספת מסמך</span>
+        <span>{t('הוספת מסמך')}</span>
       </FilePicker>
     </div>
   )
@@ -49,14 +50,17 @@ export default function ProductForm({ form, cancelTo, adding = false, receipt, c
     <Card className={className}>
       <form onSubmit={save} noValidate className="flex flex-col gap-lg p-md sm:p-xl">
         <div className="grid grid-cols-1 gap-lg md:grid-cols-2">
-          <TextField label="שם המוצר" placeholder="לדוגמה: מדיח כלים אינטגרלי בוש" aria-invalid={nameMissing} {...field('name')} />
+          <TextField label={t('שם המוצר')} placeholder={t('לדוגמה: מדיח כלים אינטגרלי בוש')} aria-invalid={nameMissing} {...field('name')} />
           <CategorySelect {...field('cat')} />
-          <TextField label="חנות / ספק" placeholder="לדוגמה: מחסני חשמל" {...field('store')} />
-          <TextField label="מחיר רכישה (₪)" type="number" placeholder="2490" {...field('price')} />
-          <TextField label="תאריך רכישה" type="date" {...field('buyDate')} />
+          <TextField label={t('חנות / ספק')} placeholder={t('לדוגמה: מחסני חשמל')} {...field('store')} />
+          <TextField label={t('מחיר רכישה (₪)')} type="number" placeholder="2490" {...field('price')} />
+          <TextField label={t('תאריך רכישה')} type="date" {...field('buyDate')} />
           <div className="flex min-w-0 flex-col gap-1.5">
             <label htmlFor="warEnd">
-              <Label>תאריך סיום אחריות{draft.warMonths ? ` (${draft.warMonths} חודשים)` : ''}</Label>
+              <Label>
+                {t('תאריך סיום אחריות')}
+                {draft.warMonths ? ` ${t('({months} חודשים)', { months: draft.warMonths })}` : ''}
+              </Label>
             </label>
             <input id="warEnd" type="date" className={`${inputClass(warFilled)} tabular-nums`} {...warEnd} />
             <div className="grid grid-cols-3 gap-sm">
@@ -71,7 +75,7 @@ export default function ProductForm({ form, cancelTo, adding = false, receipt, c
                     onClick={() => setValue('warEnd', value)}
                     className={`min-h-[44px] rounded-md border px-3 text-label-md transition-colors duration-state lg:min-h-[36px] ${active ? 'border-primary bg-primary-soft text-on-primary-soft' : 'border-outline-variant bg-surface-container-low text-on-surface hover:bg-primary-soft'}`}
                   >
-                    {text}
+                    {t(text)}
                   </button>
                 )
               })}
@@ -86,13 +90,13 @@ export default function ProductForm({ form, cancelTo, adding = false, receipt, c
             {draft.contacts.length > 0 && (
               <p className="flex items-center gap-xs text-label-md text-on-surface-variant">
                 <Icon name="support_agent" size={16} className="text-primary" />
-                נמצאו {draft.contacts.length} אנשי קשר לשירות. הם יופיעו בדף המוצר.
+                {t('נמצאו {n} אנשי קשר לשירות. הם יופיעו בדף המוצר.', { n: draft.contacts.length })}
               </p>
             )}
           </div>
         ) : (
           <div className="flex flex-col gap-sm">
-            <Label>העלאת קבלה או תעודת אחריות</Label>
+            <Label>{t('העלאת קבלה או תעודת אחריות')}</Label>
             <FilePicker
               multiple
               droppable
@@ -104,11 +108,11 @@ export default function ProductForm({ form, cancelTo, adding = false, receipt, c
               </IconBadge>
               <div className="flex flex-col gap-xs">
                 <span className="text-title-md text-on-surface">
-                  <span className="lg:hidden">צלמו או בחרו תמונה של המסמך</span>
-                  <span className="hidden lg:inline">גררו קובץ לכאן או לחצו לבחירת תמונה</span>
+                  <span className="lg:hidden">{t('צלמו או בחרו תמונה של המסמך')}</span>
+                  <span className="hidden lg:inline">{t('גררו קובץ לכאן או לחצו לבחירת תמונה')}</span>
                 </span>
                 <span className="text-body-md text-on-surface-variant">
-                  סוכן ה-AI יקרא את המסמך וימלא את הפרטים לבד • JPG, PNG או PDF
+                  {t('סוכן ה-AI יקרא את המסמך וימלא את הפרטים לבד • JPG, PNG או PDF')}
                 </span>
               </div>
             </FilePicker>
@@ -120,22 +124,22 @@ export default function ProductForm({ form, cancelTo, adding = false, receipt, c
         <details className="rounded-lg border border-outline-variant" open={showMore || undefined}>
           <summary className="flex cursor-pointer items-center gap-sm px-md py-3 text-label-lg text-on-surface">
             <Icon name="shield" className="text-primary" />
-            פרטים נוספים: דגם, מספר סידורי וביטוח
+            {t('פרטים נוספים: דגם, מספר סידורי וביטוח')}
           </summary>
           <div className="grid grid-cols-1 gap-lg p-md pt-xs md:grid-cols-2">
-            <TextField label="מותג ודגם" placeholder="לדוגמה: Bosch WAN28" {...field('brand')} />
-            <TextField label="מספר סידורי" {...field('serial')} />
-            <TextField label="חברת ביטוח" {...field('insCo')} />
-            <TextField label="מספר פוליסה" {...field('insNo')} />
-            <TextField label="הביטוח בתוקף עד" type="date" {...field('insEnd')} />
+            <TextField label={t('מותג ודגם')} placeholder={t('לדוגמה: Bosch WAN28')} {...field('brand')} />
+            <TextField label={t('מספר סידורי')} {...field('serial')} />
+            <TextField label={t('חברת ביטוח')} {...field('insCo')} />
+            <TextField label={t('מספר פוליסה')} {...field('insNo')} />
+            <TextField label={t('הביטוח בתוקף עד')} type="date" {...field('insEnd')} />
           </div>
         </details>
 
         <label className="flex flex-col gap-1.5">
-          <Label>הערות נוספות</Label>
+          <Label>{t('הערות נוספות')}</Label>
           <textarea
             rows="3"
-            placeholder="מספר דגם, פרטי מתקין, או תנאי אחריות מיוחדים..."
+            placeholder={t('מספר דגם, פרטי מתקין, או תנאי אחריות מיוחדים...')}
             className={inputClass()}
             {...field('notes')}
           />
@@ -143,10 +147,10 @@ export default function ProductForm({ form, cancelTo, adding = false, receipt, c
 
         <div className="flex items-center justify-end gap-3 border-t border-outline-variant pt-md">
           <Button variant="secondary" to={cancelTo}>
-            ביטול
+            {t('ביטול')}
           </Button>
           <Button type="submit" icon="check" disabled={busy || saving}>
-            שמירת מוצר
+            {t('שמירת מוצר')}
           </Button>
         </div>
       </form>

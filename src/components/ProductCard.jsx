@@ -4,6 +4,7 @@ import { formatDate } from '../lib/dates.js'
 import { formatMoney, getCategory, getStatus } from '../lib/products.js'
 import { StatusBadge } from './Badge.jsx'
 import ProductMedia from './ProductMedia.jsx'
+import { rich, t } from '../lib/i18n.js'
 
 const DATE_COLOR = { soon: 'text-warning', expired: 'text-error' }
 
@@ -22,23 +23,23 @@ export default function ProductCard({ product, index = 0 }) {
     >
       <div className="relative w-28 shrink-0 overflow-hidden bg-surface-container-low md:aspect-[4/3] md:w-auto">
         <ProductMedia product={product} />
-        <StatusBadge endDate={product.warEnd} className="absolute right-3 top-3 !hidden md:!inline-flex" />
+        <StatusBadge endDate={product.warEnd} className="absolute start-3 top-3 !hidden md:!inline-flex" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 p-md md:p-5">
         <div className="flex flex-col gap-xs">
           <div className="flex items-center justify-between gap-sm">
-            <span className="text-label-md text-primary">{category.name}</span>
+            <span className="text-label-md text-primary">{t(category.name)}</span>
             <StatusBadge endDate={product.warEnd} className="md:!hidden" />
           </div>
           <h2 className="break-words text-title-md text-on-surface transition-colors duration-state group-hover:text-primary">
             {product.name}
           </h2>
           <p className="text-body-md text-on-surface-variant">
-            {product.store || 'חנות לא צוינה'}
+            {product.store || t('חנות לא צוינה')}
             {product.buyDate && (
               <>
-                {' '}
-                • נרכש ב-<span className="tabular-nums">{formatDate(product.buyDate)}</span>
+                {' • '}
+                {rich('נרכש ב-{date}', { date: <span className="tabular-nums">{formatDate(product.buyDate)}</span> })}
               </>
             )}
           </p>
@@ -46,8 +47,8 @@ export default function ProductCard({ product, index = 0 }) {
         <div className="flex items-center justify-between gap-sm border-t border-outline-variant pt-3">
           <span className={`text-label-md tabular-nums ${DATE_COLOR[status.key] || 'text-on-surface-variant'}`}>
             {product.warEnd
-              ? `${status.key === 'expired' ? 'פג תוקף ב-' : 'אחריות עד '}${formatDate(product.warEnd)}`
-              : 'אין תאריך אחריות'}
+              ? t(status.key === 'expired' ? 'פג תוקף ב-{date}' : 'אחריות עד {date}', { date: formatDate(product.warEnd) })
+              : t('אין תאריך אחריות')}
           </span>
           <span className="text-label-lg tabular-nums text-on-surface">{product.price ? formatMoney(product.price) : ''}</span>
         </div>

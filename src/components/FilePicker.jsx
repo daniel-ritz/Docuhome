@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { useToast } from '../context/ToastContext.jsx'
 import { useIsDesktop } from '../hooks/useMediaQuery.js'
 import UploadDialog from './UploadDialog.jsx'
+import { t } from '../lib/i18n.js'
 
 /**
  * photo: בחירת תמונה של המוצר עצמו (בלי PDF ובלי AI).
@@ -71,7 +72,7 @@ export default function FilePicker({ photo = false, multiple = false, droppable 
           onClose={() => setChoosing(false)}
           onPhotos={(photos) => {
             setChoosing(false)
-            toast('התמונה מהטלפון התקבלה')
+            toast(t('התמונה מהטלפון התקבלה'))
             send(photos)
           }}
         />

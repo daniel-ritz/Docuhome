@@ -7,6 +7,7 @@ import { initials } from '../lib/products.js'
 import { IconBadge } from './Card.jsx'
 import Icon from './Icon.jsx'
 import Logo from './Logo.jsx'
+import { t } from '../lib/i18n.js'
 
 // תפריט צד, במחשב בלבד
 export default function Sidebar() {
@@ -14,15 +15,15 @@ export default function Sidebar() {
   const logout = useLogout()
   const { user } = useAuth()
   const { displayName } = useData()
-  const name = displayName || 'המשתמש שלי'
+  const name = displayName || t('המשתמש שלי')
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-l border-outline-variant bg-surface p-lg lg:flex">
+    <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-e border-outline-variant bg-surface p-lg lg:flex">
       <div className="flex flex-col gap-xl">
         <Link to="/" className="px-sm">
           <Logo />
         </Link>
-        <nav aria-label="תפריט ראשי" className="flex flex-col gap-1.5">
+        <nav aria-label={t('תפריט ראשי')} className="flex flex-col gap-1.5">
           {links.map((link) => (
             <Link
               key={link.to}
@@ -33,7 +34,7 @@ export default function Sidebar() {
               <Icon name={link.icon} />
               <span>{link.text}</span>
               {link.count > 0 && (
-                <span className="mr-auto flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-primary px-1.5 text-label-md tabular-nums text-on-primary">
+                <span className="ms-auto flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-primary px-1.5 text-label-md tabular-nums text-on-primary">
                   {link.count}
                 </span>
               )}
@@ -52,7 +53,7 @@ export default function Sidebar() {
         <button
           type="button"
           onClick={logout}
-          aria-label="יציאה מהחשבון"
+          aria-label={t('יציאה מהחשבון')}
           className="text-outline transition-colors duration-state hover:text-on-surface"
         >
           <Icon name="logout" />

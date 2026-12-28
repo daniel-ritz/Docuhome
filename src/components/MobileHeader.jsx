@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useLogout } from '../hooks/useLogout.js'
 import Icon from './Icon.jsx'
 import Logo from './Logo.jsx'
+import { t } from '../lib/i18n.js'
 
 // פס עליון, בנייד בלבד
 export default function MobileHeader() {
@@ -14,7 +15,7 @@ export default function MobileHeader() {
       <button
         type="button"
         onClick={logout}
-        aria-label="יציאה מהחשבון"
+        aria-label={t('יציאה מהחשבון')}
         className="flex h-11 w-11 items-center justify-center rounded-md text-on-surface-variant"
       >
         <Icon name="logout" size={22} />

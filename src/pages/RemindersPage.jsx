@@ -6,6 +6,7 @@ import PageHeader from '../components/PageHeader.jsx'
 import ReminderRow from '../components/ReminderRow.jsx'
 import { useData } from '../context/DataContext.jsx'
 import { reminderList } from '../lib/insights.js'
+import { t } from '../lib/i18n.js'
 
 const Rows = ({ reminders }) => reminders.map((r) => <ReminderRow key={`${r.product.id}-${r.insurance}`} {...r} />)
 
@@ -30,23 +31,23 @@ export default function RemindersPage() {
 
   return (
     <>
-      <PageHeader title="תזכורות" subtitle="כל תאריכי הסיום של אחריות וביטוח. מה שנגמר בקרוב מופיע ראשון." />
+      <PageHeader title={t('תזכורות')} subtitle={t('כל תאריכי הסיום של אחריות וביטוח. מה שנגמר בקרוב מופיע ראשון.')} />
       <div className="grid grid-cols-1 items-start gap-lg lg:grid-cols-12 lg:gap-xl">
         <section className="flex min-w-0 flex-col gap-lg lg:col-span-8">
           {reminders.length > 0 && !soon.length && (
             <Card as="div" className="flex items-center gap-md p-md sm:p-5">
               <Icon name="verified" size={28} className="text-success" />
-              <p className="text-body-lg">אין שום דבר שנגמר ב-{soonDays} הימים הקרובים.</p>
+              <p className="text-body-lg">{t('אין שום דבר שנגמר ב-{n} הימים הקרובים.', { n: soonDays })}</p>
             </Card>
           )}
-          <Group title="נגמר בקרוב" reminders={soon} />
-          <Group title="בהמשך" reminders={later} />
+          <Group title={t('נגמר בקרוב')} reminders={soon} />
+          <Group title={t('בהמשך')} reminders={later} />
           {expired.length > 0 && (
             <details className="group" open={(!soon.length && !later.length) || undefined}>
               <summary className="flex min-h-[44px] w-fit cursor-pointer list-none items-center gap-sm text-on-surface-variant hover:text-on-surface">
                 <Icon name="expand_more" className="transition-transform duration-enter group-open:rotate-180" />
                 <span className="font-heading text-headline-sm">
-                  כבר פג <span className="tabular-nums">({expired.length})</span>
+                  {t('כבר פג')} <span className="tabular-nums">({expired.length})</span>
                 </span>
               </summary>
               <div className="flex flex-col gap-3 pt-sm">
@@ -56,9 +57,9 @@ export default function RemindersPage() {
           )}
           {!reminders.length && (
             <Card as="div" className="flex flex-col items-center gap-md p-xl text-center text-on-surface-variant">
-              <p>אין עדיין תאריכי אחריות או ביטוח. הוסיפו מוצר עם תאריך סיום אחריות.</p>
+              <p>{t('אין עדיין תאריכי אחריות או ביטוח. הוסיפו מוצר עם תאריך סיום אחריות.')}</p>
               <Button to="/add" icon="add">
-                הוספת מוצר
+                {t('הוספת מוצר')}
               </Button>
             </Card>
           )}

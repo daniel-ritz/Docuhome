@@ -1,5 +1,6 @@
 import { daysLeft, parseDate, today } from './dates.js'
 import { getStatus } from './products.js'
+import { t } from './i18n.js'
 
 const DAY = 864e5
 // ציר הזמן מראה חלון סביב היום, כדי שאחריות אחת ארוכה לא תכווץ את כל השאר
@@ -81,9 +82,9 @@ export function warrantyTimeline(items, soonDays, max = 6) {
 
 export const greeting = (date = new Date()) => {
   const h = date.getHours()
-  if (h < 5) return 'לילה טוב'
-  if (h < 12) return 'בוקר טוב'
-  if (h < 17) return 'צהריים טובים'
-  if (h < 21) return 'ערב טוב'
-  return 'לילה טוב'
+  if (h < 5) return t('לילה טוב')
+  if (h < 12) return t('בוקר טוב')
+  if (h < 17) return t('צהריים טובים')
+  if (h < 21) return t('ערב טוב')
+  return t('לילה טוב')
 }

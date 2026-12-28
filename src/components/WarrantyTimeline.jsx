@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { formatDate, relativeDays } from '../lib/dates.js'
 import { getCategory } from '../lib/products.js'
 import Icon from './Icon.jsx'
+import { t } from '../lib/i18n.js'
 
 // ציר זמן: כל מוצר הוא פס מיום הקנייה עד סוף האחריות, והקו האנכי הוא היום
 export default function WarrantyTimeline({ timeline }) {
@@ -11,12 +12,12 @@ export default function WarrantyTimeline({ timeline }) {
     <section className="flex min-w-0 flex-col gap-md rounded-xl border border-outline-variant bg-surface p-md sm:p-lg" aria-labelledby="tl-title">
       <div className="flex flex-wrap items-baseline justify-between gap-sm">
         <h2 id="tl-title" className="font-heading text-headline-sm text-on-surface">
-          ציר הזמן של האחריות
+          {t('ציר הזמן של האחריות')}
         </h2>
         <span className="flex items-center gap-md text-label-sm text-on-surface-variant">
-          <span className="flex items-center gap-1.5"><span className="h-2 w-4 rounded-full bg-primary" />מה שעבר</span>
-          <span className="flex items-center gap-1.5"><span className="h-2 w-4 rounded-full bg-primary opacity-30" />מה שנשאר</span>
-          <span className="flex items-center gap-1.5"><span className="h-3 w-0.5 rounded-full bg-on-surface" />היום</span>
+          <span className="flex items-center gap-1.5"><span className="h-2 w-4 rounded-full bg-primary" />{t('מה שעבר')}</span>
+          <span className="flex items-center gap-1.5"><span className="h-2 w-4 rounded-full bg-primary opacity-30" />{t('מה שנשאר')}</span>
+          <span className="flex items-center gap-1.5"><span className="h-3 w-0.5 rounded-full bg-on-surface" />{t('היום')}</span>
         </span>
       </div>
       <ul className="flex flex-col gap-sm">
@@ -35,11 +36,11 @@ export default function WarrantyTimeline({ timeline }) {
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate text-label-lg text-on-surface group-hover:text-primary">{row.item.name}</span>
                     <span className="truncate text-label-sm text-on-surface-variant">
-                      {row.days < 0 ? `נגמרה ${relativeDays(row.days)}` : `נגמרת ${relativeDays(row.days)}`}
+                      {t(row.days < 0 ? 'נגמרה {when}' : 'נגמרת {when}', { when: relativeDays(row.days) })}
                     </span>
                   </span>
                 </span>
-                <span className="relative block h-3 rounded-full bg-surface-container" title={`עד ${formatDate(row.item.warEnd)}`}>
+                <span className="relative block h-3 rounded-full bg-surface-container" title={t('עד {date}', { date: formatDate(row.item.warEnd) })}>
                   <span
                     className={`timeline-bar absolute inset-y-0 overflow-hidden rounded-full ${row.beyond ? 'timeline-beyond' : ''}`}
                     style={{ insetInlineStart: `${row.from}%`, width: `${row.width}%`, animationDelay: `${i * 80}ms` }}
@@ -56,7 +57,7 @@ export default function WarrantyTimeline({ timeline }) {
       </ul>
       <div className="relative me-1 hidden h-4 sm:ms-[200px] xl:ms-[280px] sm:block" aria-hidden="true">
         {years.map((y) => (
-          <span key={y.year} className="absolute translate-x-1/2 text-label-sm tabular-nums text-outline" style={{ insetInlineStart: `${y.at}%` }}>
+          <span key={y.year} className="absolute ltr:-translate-x-1/2 rtl:translate-x-1/2 text-label-sm tabular-nums text-outline" style={{ insetInlineStart: `${y.at}%` }}>
             {y.year}
           </span>
         ))}

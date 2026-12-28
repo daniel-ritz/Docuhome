@@ -5,6 +5,7 @@ import Card, { IconBadge } from './Card.jsx'
 import FilePicker from './FilePicker.jsx'
 import Icon from './Icon.jsx'
 import ScanStatus from './ScanStatus.jsx'
+import { t } from '../lib/i18n.js'
 
 // קו סריקה שעובר על הקבלה בזמן שה-AI קורא אותה
 function ScanOverlay() {
@@ -27,10 +28,10 @@ export default function ReceiptCard({ form, receipt }) {
   return (
     <Card className="flex min-w-0 flex-col gap-5 p-md sm:p-lg lg:sticky lg:top-page lg:col-span-5">
       <div className="flex flex-wrap items-center justify-between gap-sm">
-        <h2 className="font-heading text-headline-sm text-on-surface">{receipt ? 'הקבלה שהעליתם' : 'סריקת קבלה'}</h2>
+        <h2 className="font-heading text-headline-sm text-on-surface">{receipt ? t('הקבלה שהעליתם') : t('סריקת קבלה')}</h2>
         {receipt && draft.scanned && (
           <Badge tone="soft" icon="auto_awesome">
-            סריקת AI הושלמה
+            {t('סריקת AI הושלמה')}
           </Badge>
         )}
       </div>
@@ -40,7 +41,7 @@ export default function ReceiptCard({ form, receipt }) {
             <div className={`relative ${scanning ? 'scan-active' : ''}`}>
               <img
                 src={fileUrl(receipt)}
-                alt="תמונת הקבלה"
+                alt={t('תמונת הקבלה')}
                 className="aspect-[4/3] w-full bg-surface-container object-contain lg:aspect-[3/4]"
               />
               {scanning && <ScanOverlay />}
@@ -55,20 +56,20 @@ export default function ReceiptCard({ form, receipt }) {
             <div className="flex items-center gap-sm text-primary">
               <Icon name={draft.scanned ? 'check_circle' : 'info'} size={18} />
               <span className="text-label-md">
-                {draft.scanned ? `זוהו ${draft.filled || 0} שדות מהמסמך` : 'עוד לא נסרק'}
+                {draft.scanned ? t('זוהו {n} שדות מהמסמך', { n: draft.filled || 0 }) : t('עוד לא נסרק')}
               </span>
             </div>
             <div className="flex items-center gap-md">
               {isImage(receipt) && (
                 <button type="button" onClick={scanAgain} disabled={busy} className="min-h-[44px] text-label-md text-primary hover:underline disabled:opacity-60 lg:min-h-0">
-                  סריקה מחדש
+                  {t('סריקה מחדש')}
                 </button>
               )}
               <FilePicker disabled={busy} onFiles={(files) => addFiles(files, { main: true })} className="flex min-h-[44px] items-center text-label-md text-primary hover:underline lg:min-h-0">
-                החלפה
+                {t('החלפה')}
               </FilePicker>
               <button type="button" onClick={() => removeFile(receipt.path)} disabled={busy} className="min-h-[44px] text-label-md text-error hover:underline disabled:opacity-60 lg:min-h-0">
-                הסרה
+                {t('הסרה')}
               </button>
             </div>
           </div>
@@ -83,9 +84,9 @@ export default function ReceiptCard({ form, receipt }) {
           <IconBadge className="h-14 w-14 rounded-full">
             <Icon name="photo_camera" size={24} />
           </IconBadge>
-          <span className="text-title-md">{busy ? 'מעלה את הקבלה…' : 'צלמו או בחרו תמונה של הקבלה'}</span>
-          <span className="text-body-md text-on-surface-variant">ה-AI יקרא אותה וימלא את הפרטים לבד</span>
-          <span className="text-body-md text-on-surface-variant">JPG, PNG או PDF</span>
+          <span className="text-title-md">{busy ? t('מעלה את הקבלה…') : t('צלמו או בחרו תמונה של הקבלה')}</span>
+          <span className="text-body-md text-on-surface-variant">{t('ה-AI יקרא אותה וימלא את הפרטים לבד')}</span>
+          <span className="text-body-md text-on-surface-variant">{t('JPG, PNG או PDF')}</span>
         </FilePicker>
       )}
       <ScanStatus scan={scan} />

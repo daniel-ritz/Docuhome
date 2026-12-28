@@ -1,5 +1,6 @@
 import Card from './Card.jsx'
 import Icon from './Icon.jsx'
+import { t } from '../lib/i18n.js'
 
 // המסגרת של הדפים שנפתחים בטלפון אחרי סריקת QR
 export default function PhoneCard({ icon, title, subtitle, children }) {
@@ -26,5 +27,5 @@ export function PhoneMessage({ message }) {
 }
 
 export const ExpiredCode = () => (
-  <PhoneCard icon="qr_code_scanner" title="צריך לסרוק את הקוד" subtitle="פתחו את DocuHome במחשב וסרקו את ה-QR שמופיע שם." />
+  <PhoneCard icon="qr_code_scanner" title={t('צריך לסרוק את הקוד')} subtitle={t('פתחו את DocuHome במחשב וסרקו את ה-QR שמופיע שם.')} />
 )
