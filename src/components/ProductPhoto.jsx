@@ -1,33 +1,40 @@
-import { useData } from '../context/DataContext.jsx'
+import { useProductPhoto } from '../hooks/useProductPhoto.js'
 import { formatDate } from '../lib/dates.js'
-import { formatMoney, getCategory, isImage } from '../lib/products.js'
+import { formatMoney, productPhoto } from '../lib/products.js'
+import { buttonClass } from './Button.jsx'
 import Card from './Card.jsx'
+import FilePicker from './FilePicker.jsx'
 import Icon from './Icon.jsx'
+import ProductMedia from './ProductMedia.jsx'
 
 // תמונת המוצר ופרטי הרכישה
 export default function ProductPhoto({ product }) {
-  const { fileUrl } = useData()
-  const photo = (product.files || []).find(isImage)
-  const category = getCategory(product.cat)
+  const { busy, setPhoto, removePhoto } = useProductPhoto(product.id)
+  const photo = productPhoto(product)
   const facts = [
     ['חנות', product.store || '—'],
     ['תאריך רכישה', formatDate(product.buyDate)],
     ['מחיר רכישה', formatMoney(product.price)],
-    [product.serial ? 'מספר סידורי' : 'מותג ודגם', product.serial || product.brand || '—', true],
-  ]
+    ['מותג ודגם', product.brand],
+    ['מספר סידורי', product.serial, true],
+  ].filter(([, value]) => value)
   return (
     <Card className="flex min-w-0 flex-col overflow-hidden lg:col-span-7">
-      <div className="aspect-[16/10] overflow-hidden bg-surface-container-low">
-        {photo ? (
-          <img src={fileUrl(photo)} alt={product.name} className="h-full w-full object-cover" />
-        ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-sm bg-primary-soft text-primary">
-            <Icon name={category.icon} size={64} />
-            <span className="text-label-lg">{category.name}</span>
-          </div>
-        )}
+      <div className="relative aspect-[16/10] overflow-hidden bg-surface-container-low">
+        <ProductMedia product={product} alt={product.name} iconSize={112} />
+        <div className="absolute bottom-3 left-3 flex gap-sm">
+          {product.photo && (
+            <button type="button" disabled={busy} onClick={removePhoto} aria-label="הסרת התמונה" className={buttonClass('secondary', 'min-h-[44px]')}>
+              <Icon name="delete" size={18} />
+            </button>
+          )}
+          <FilePicker photo disabled={busy} onFiles={setPhoto} className={buttonClass('secondary', 'min-h-[44px]')}>
+            <Icon name="add_a_photo" size={18} className="text-primary" />
+            <span>{busy ? 'שומר…' : photo ? 'החלפת תמונה' : 'הוספת תמונה של המוצר'}</span>
+          </FilePicker>
+        </div>
       </div>
-      <dl className="grid grid-cols-2 gap-md border-t border-outline-variant p-md sm:grid-cols-4 sm:p-lg">
+      <dl className="grid grid-cols-2 gap-md border-t border-outline-variant p-md sm:grid-cols-3 sm:p-lg">
         {facts.map(([label, value, mono]) => (
           <div key={label} className="flex min-w-0 flex-col gap-xs">
             <dt className="text-label-md text-on-surface-variant">{label}</dt>

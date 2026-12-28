@@ -4,10 +4,11 @@ import { useIsDesktop } from '../hooks/useMediaQuery.js'
 import UploadDialog from './UploadDialog.jsx'
 
 /**
+ * photo: בחירת תמונה של המוצר עצמו (בלי PDF ובלי AI).
  * אזור או כפתור לבחירת קובץ. בנייד נפתחת המצלמה או הגלריה,
  * במחשב בוחרים קודם בין קובץ מהמחשב לצילום בטלפון.
  */
-export default function FilePicker({ multiple = false, droppable = false, disabled = false, onFiles, className = '', children }) {
+export default function FilePicker({ photo = false, multiple = false, droppable = false, disabled = false, onFiles, className = '', children }) {
   const isDesktop = useIsDesktop()
   const toast = useToast()
   const [choosing, setChoosing] = useState(false)
@@ -51,7 +52,7 @@ export default function FilePicker({ multiple = false, droppable = false, disabl
         <input
           ref={input}
           type="file"
-          accept="image/*,application/pdf"
+          accept={photo ? 'image/*' : 'image/*,application/pdf'}
           multiple={multiple}
           disabled={disabled}
           className="sr-only"
@@ -65,6 +66,7 @@ export default function FilePicker({ multiple = false, droppable = false, disabl
       </label>
       {choosing && (
         <UploadDialog
+          photo={photo}
           onComputer={fromComputer}
           onClose={() => setChoosing(false)}
           onPhotos={(photos) => {

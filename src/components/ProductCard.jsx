@@ -1,18 +1,17 @@
 import { Link, useLocation } from 'react-router-dom'
 import { useData } from '../context/DataContext.jsx'
 import { formatDate } from '../lib/dates.js'
-import { formatMoney, getCategory, getStatus, isImage } from '../lib/products.js'
+import { formatMoney, getCategory, getStatus } from '../lib/products.js'
 import { StatusBadge } from './Badge.jsx'
-import Icon from './Icon.jsx'
+import ProductMedia from './ProductMedia.jsx'
 
 const DATE_COLOR = { soon: 'text-warning', expired: 'text-error' }
 
 export default function ProductCard({ product, index = 0 }) {
-  const { soonDays, fileUrl } = useData()
+  const { soonDays } = useData()
   const { search } = useLocation()
   const status = getStatus(product.warEnd, soonDays)
   const category = getCategory(product.cat)
-  const photo = (product.files || []).find(isImage)
 
   return (
     <Link
@@ -22,13 +21,7 @@ export default function ProductCard({ product, index = 0 }) {
       className="lift enter-up group flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-outline-variant bg-surface"
     >
       <div className="relative aspect-[16/9] overflow-hidden bg-surface-container-low md:aspect-[4/3]">
-        {photo ? (
-          <img src={fileUrl(photo)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-enter group-hover:scale-105" />
-        ) : (
-          <div className="card-media flex h-full w-full items-center justify-center text-primary">
-            <Icon name={category.icon} size={64} className="transition-transform duration-enter group-hover:-translate-y-1 group-hover:scale-110" />
-          </div>
-        )}
+        <ProductMedia product={product} />
         <StatusBadge endDate={product.warEnd} className="absolute right-3 top-3" />
       </div>
       <div className="flex flex-1 flex-col justify-between gap-3 p-5">
