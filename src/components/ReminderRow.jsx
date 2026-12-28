@@ -1,15 +1,16 @@
 import { Link } from 'react-router-dom'
 import { useData } from '../context/DataContext.jsx'
-import { daysLeft, formatDate, relativeDays } from '../lib/dates.js'
+import { formatDate, relativeDays } from '../lib/dates.js'
 import { getCategory, getStatus } from '../lib/products.js'
 import Badge from './Badge.jsx'
 import Icon from './Icon.jsx'
 
-export default function ReminderRow({ product, insurance, endDate }) {
+export default function ReminderRow({ product, insurance, endDate, days }) {
   const { soonDays } = useData()
   const status = getStatus(endDate, soonDays)
   const valid = status.key === 'valid'
-  const source = insurance ? `פוליסה ${product.insNo || product.insCo || ''}` : product.store || getCategory(product.cat).name
+  const expired = status.key === 'expired'
+  const source = insurance ? [product.insCo || 'פוליסה', product.insNo].filter(Boolean).join(' ') : product.store || getCategory(product.cat).name
 
   return (
     <Link
@@ -24,17 +25,17 @@ export default function ReminderRow({ product, insurance, endDate }) {
         </div>
         <div className="flex min-w-0 flex-col gap-xs">
           <div className="flex flex-wrap items-center gap-sm">
-            <h2 className="min-w-0 break-words text-title-md text-on-surface">{product.name}</h2>
+            <h3 className="min-w-0 break-words text-title-md text-on-surface">{product.name}</h3>
             <Badge tone={insurance ? 'soft' : 'neutral'}>{insurance ? 'ביטוח' : 'אחריות'}</Badge>
           </div>
           <p className="text-body-md text-on-surface-variant">
-            {source} • {insurance ? 'חידוש בתאריך' : 'פג תוקף בתאריך'}{' '}
+            {source} • {expired ? 'פג ב-' : 'בתוקף עד '}
             <span className="tabular-nums">{formatDate(endDate)}</span>
           </p>
         </div>
       </div>
       <span className={`rounded-full px-3 py-xs text-label-md tabular-nums ${status.badge}`}>
-        {relativeDays(daysLeft(endDate))}
+        {relativeDays(days)}
       </span>
     </Link>
   )
