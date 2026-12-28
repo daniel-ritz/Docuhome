@@ -1,3 +1,4 @@
+import { useAuth } from '../context/AuthContext.jsx'
 import { useData } from '../context/DataContext.jsx'
 import { useToast } from '../context/ToastContext.jsx'
 import Button from './Button.jsx'
@@ -18,6 +19,7 @@ function Toggle({ name, icon, text, defaultChecked }) {
 }
 
 export default function NotificationForm() {
+  const { user } = useAuth()
   const { settings, soonDays, saveSettings } = useData()
   const toast = useToast()
   const notify = settings.notify || {}
@@ -44,7 +46,7 @@ export default function NotificationForm() {
       <form onSubmit={save} className="flex flex-col gap-lg">
         <div className="flex flex-col gap-md">
           <Toggle name="email" icon="mail" text="התראות באימייל" defaultChecked={notify.email !== false} />
-          <Toggle name="push" icon="notifications_active" text="התראות דחיפה (Push)" defaultChecked={notify.push !== false} />
+          <Toggle name="push" icon="notifications_active" text="התראות לטלפון (בקרוב)" defaultChecked={notify.push !== false} />
         </div>
         <label className="flex flex-col gap-sm">
           <Label>כמה ימים מראש להתריע?</Label>
@@ -56,8 +58,9 @@ export default function NotificationForm() {
             ))}
           </select>
         </label>
-        <p className="text-label-sm text-on-surface-variant">
-          בגרסה הנוכחית התזכורות מוצגות באתר. שליחה באימייל וב-Push תתווסף בהמשך.
+        <p className="break-words text-label-sm text-on-surface-variant">
+          נשלח מייל אחד לפני כל תאריך סיום של אחריות או ביטוח, לכתובת שאיתה נכנסים לאתר: <bdi>{user?.email}</bdi>. אם
+          המייל לא הגיע, חפשו אותו בתיקיית הספאם וסמנו "לא ספאם". התראות לטלפון עדיין לא נשלחות.
         </p>
         <Button type="submit" className="w-full">
           שמירת העדפות

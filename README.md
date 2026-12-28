@@ -26,6 +26,7 @@
 - **עיצוב**: `DESIGN.md` מתאר את הצבעים, הפונטים והמרווחים, והם מוגדרים כמשתני CSS ב-`src/styles/globals.css`.
 - **Supabase**: הרשמה וכניסה, טבלאות `items` ו-`settings`, ותיקייה פרטית `docs` לקבלות. כל משתמש רואה רק את שלו.
 - **סריקת קבלות**: פונקציית `scan` ב-Supabase שולחת את התמונה ל-Gemini ומחזירה את הפרטים.
+- **תזכורות במייל**: פעם ביום מסד הנתונים מפעיל את הפונקציה `reminders`, והיא שולחת מייל דרך Gmail למי שאחריות או ביטוח שלו עומדים להסתיים. כל תאריך מקבל מייל אחד.
 - **Vercel** מארח את האתר. ההגדרות ב-`vercel.json`.
 
 ## תיקיות
@@ -48,5 +49,6 @@ npm run dev
 ## הקמה מאפס
 1. ב-Supabase, ב-SQL Editor, מריצים את `supabase/schema.sql`, `supabase/qr_login.sql` ו-`supabase/phone_capture.sql`.
 2. מעלים את הפונקציה `supabase/functions/scan` ומגדירים סוד בשם `GEMINI_API_KEY`.
-3. לפרויקט Supabase אחר מגדירים `VITE_SUPABASE_URL` ו-`VITE_SUPABASE_KEY` (המפתח הציבורי).
-4. ב-Vercel מייבאים את המאגר ולוחצים Deploy.
+3. לתזכורות במייל: מעלים את `supabase/functions/reminders` עם Verify JWT כבוי, מגדירים את הסודות `GMAIL_USER` ו-`GMAIL_APP_PASSWORD` (סיסמת אפליקציה של Google), ומריצים את `supabase/reminders.sql`. בפרויקט אחר מחליפים בקובץ את כתובת הפרויקט.
+4. לפרויקט Supabase אחר מגדירים `VITE_SUPABASE_URL` ו-`VITE_SUPABASE_KEY` (המפתח הציבורי).
+5. ב-Vercel מייבאים את המאגר ולוחצים Deploy.
