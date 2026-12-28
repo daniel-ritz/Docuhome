@@ -3,7 +3,7 @@
 אתר ששומר קבלות, אחריות, ביטוחים ותיקונים של מוצרי הבית. פרויקט בקורס Vibe Coding. בעל הפרויקט לא מתכנת: מסבירים לו בעברית פשוטה.
 
 ## הסטאק
-Vite + React (JavaScript), React Router, Tailwind 3, Supabase (חשבונות, מסד נתונים, קבצים, פונקציית `scan`), Vercel.
+Vite + React (JavaScript), React Router, Tailwind 3, Supabase (חשבונות, מסד נתונים, קבצים, הפונקציות `scan` ו-`reminders`), Vercel.
 
 ## פקודות
 - `npm install` התקנה
@@ -24,6 +24,7 @@ Vite + React (JavaScript), React Router, Tailwind 3, Supabase (חשבונות, �
 - כניסה עם סיסמה נשארת זמינה תמיד. זיהוי פנים הוא תוספת.
 - קודי ה-QR לטלפון עוברים אחרי `#` בכתובת, כדי שלא יישמרו ביומני השרת. קישורים ישנים (`/#qr=`, `/#cap=`, `/#product-`) ממשיכים לעבוד דרך `src/lib/legacyLinks.js`.
 - מבנה הנתונים ב-Supabase (`items.data`, `settings.data`) משותף עם מידע אמיתי שכבר שמור. לא משנים שמות שדות.
+- התזכורות במייל קוראות את `items.data` (`warEnd`, `insEnd`) ואת `settings.data.notify` ישירות ממסד הנתונים (`supabase/reminders.sql`).
 - במאגר נמצא רק המפתח הציבורי של Supabase. מפתחות סודיים לא נכנסים לקוד.
 
 ## עבודה
