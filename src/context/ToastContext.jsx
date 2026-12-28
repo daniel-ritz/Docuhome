@@ -20,7 +20,7 @@ export function ToastProvider({ children }) {
       {children}
       <div
         role="status"
-        className={`pointer-events-none fixed bottom-24 left-1/2 z-50 w-max max-w-[calc(100%-32px)] -translate-x-1/2 rounded-md bg-inverse-surface px-5 py-3 text-center text-label-lg text-inverse-on-surface transition-opacity duration-enter lg:bottom-lg ${visible ? 'opacity-100' : 'opacity-0'}`}
+        className={`pointer-events-none fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] left-1/2 z-50 w-max max-w-[calc(100%-32px)] -translate-x-1/2 rounded-md bg-inverse-surface px-5 py-3 text-center text-label-lg text-inverse-on-surface transition-opacity duration-enter lg:bottom-lg ${visible ? 'opacity-100' : 'opacity-0'}`}
       >
         {text}
       </div>
