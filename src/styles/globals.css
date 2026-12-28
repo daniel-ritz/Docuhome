@@ -1,5 +1,5 @@
 /* ערכי העיצוב מ-DESIGN.md. משנים צבע, פונט או מרווח כאן, והאתר כולו מתעדכן.
-   ערכת צבעים כהה (מ-26/12/2026). */
+   המצב הכהה הוא ברירת המחדל. המצב הבהיר מוגדר בסוף הקובץ. */
 :root {
   color-scheme: dark;
   /* צבע ראשי (טורקיז זוהר) */
@@ -55,6 +55,28 @@
   --color-inverse-surface: #E6F1F5;
   --color-inverse-on-surface: #13202A;
   --color-inverse-primary: #005A71;
+
+  /* נייר (קבלות מצוירות), צל, והרקע שמאחורי חלון קופץ */
+  --color-paper: #E6F1F5;
+  --color-on-paper: #13202A;
+  --color-shade: #05090C;
+  --backdrop: rgb(5 9 12 / 0.7);
+  --browser-bar: #060C10; /* כמו theme-color ב-index.html */
+
+  /* הסצנה בתלת מימד. במצב הבהיר מתחלפים רק הבמה, הטבעת והערפל */
+  --scene-paper: #E6F1F5;
+  --scene-metal: #A3B6BE;
+  --scene-gloss: #05090C;
+  --scene-ink: #22353F;
+  --scene-muted: #71878F;
+  --scene-accent: #4FD8EB;
+  --scene-on-accent: #00232C;
+  --scene-deep: #0E7490;
+  --scene-success: #4ADE80;
+  --scene-warning: #FBBF24;
+  --scene-stage: #1A2B34;
+  --scene-rim: #4FD8EB;
+  --scene-fog: #05090C;
 
   /* פונטים */
   --font-heading: 'Rubik', sans-serif;
@@ -136,7 +158,7 @@
   display: none !important;
 }
 
-/* חץ של שדה בחירה בצד שמאל, כי האתר מימין לשמאל */
+/* בעברית החץ של שדה בחירה בצד שמאל */
 [dir='rtl'] select {
   background-position: left 0.6rem center;
   padding-left: 2.25rem;
@@ -144,7 +166,7 @@
 }
 
 dialog::backdrop {
-  background: color-mix(in srgb, var(--color-surface-container-lowest) 70%, transparent);
+  background: var(--backdrop);
   backdrop-filter: blur(4px);
 }
 
@@ -178,14 +200,16 @@ dialog::backdrop {
 /* ---------- תנועה ---------- */
 /* פס בציר הזמן נמתח מיום הקנייה */
 .timeline-bar {
-  transform-origin: right center;
+  transform-origin: left center;
   animation: bar-grow 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
+[dir='rtl'] .timeline-bar { transform-origin: right center; }
 @keyframes bar-grow {
   from { transform: scaleX(0); }
 }
 /* אחריות שנמשכת אחרי סוף הציר נמוגה בקצה */
-.timeline-beyond { mask-image: linear-gradient(to left, #000 70%, transparent); }
+.timeline-beyond { mask-image: linear-gradient(to right, #000 70%, transparent); }
+[dir='rtl'] .timeline-beyond { mask-image: linear-gradient(to left, #000 70%, transparent); }
 /* הטבעת של מצב האחריות מצטיירת */
 .ring-draw {
   animation: ring-draw 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -225,9 +249,10 @@ dialog::backdrop {
 @keyframes corner-pulse { 50% { opacity: 0.4; } }
 .scan-progress span { animation: progress-run 1.3s ease-in-out infinite; }
 @keyframes progress-run {
-  from { transform: translateX(110%); }
-  to { transform: translateX(-310%); }
+  from { transform: translateX(-110%); }
+  to { transform: translateX(310%); }
 }
+[dir='rtl'] .scan-progress span { animation-direction: reverse; }
 .ai-sparkle { animation: sparkle 1.8s ease-in-out infinite; }
 @keyframes sparkle {
   50% { transform: scale(1.18) rotate(12deg); opacity: 0.75; }
@@ -314,7 +339,7 @@ body {
   box-shadow: 0 6px 0 -1px var(--color-primary-container), 0 0 28px color-mix(in srgb, var(--color-primary) 35%, transparent);
   opacity: 0.75;
 }
-.media-icon { filter: drop-shadow(0 8px 10px color-mix(in srgb, var(--color-surface-container-lowest) 80%, transparent)); }
+.media-icon { filter: drop-shadow(0 8px 10px color-mix(in srgb, var(--color-shade) 80%, transparent)); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -346,7 +371,7 @@ html:has(.landing) { scroll-behavior: smooth; }
     linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) / 2 + 0.5px) no-repeat,
     linear-gradient(to bottom right, #000 50%, transparent 51%) bottom left / var(--tooth) calc(var(--tooth) / 2) repeat-x;
 }
-.landing-float { box-shadow: 0 24px 48px -16px var(--color-surface-container-lowest); animation: landing-float 6s ease-in-out infinite alternate; }
+.landing-float { box-shadow: 0 24px 48px -16px var(--color-shade); animation: landing-float 6s ease-in-out infinite alternate; }
 .landing-float-slow { animation-duration: 8s; animation-delay: -3s; }
 @keyframes landing-float { to { margin-top: -14px; } }
 .landing-faq summary { list-style: none; }
@@ -362,3 +387,107 @@ html:has(.landing) { scroll-behavior: smooth; }
   }
 }
 @keyframes landing-reveal { from { transform: translateY(60px) scale(0.95); } }
+
+/* ---------- מצב בהיר ----------
+   הטורקיז הזוהר של המצב הכהה הופך כאן לצבע מלא: משטחים בטורקיז, תפריט בכחול-ירוק עמוק וכרטיסים לבנים.
+   רק הצבעים מתחלפים. כל השאר (גדלים, פינות, מרווחים) משותף לשני המצבים. */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-primary: #00687D;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #14B8CF;
+  --color-on-primary-container: #00303B;
+  --color-primary-soft: #C4F1F6;
+  --color-on-primary-soft: #00414F;
+
+  --color-secondary: #2F6470;
+  --color-on-secondary: #FFFFFF;
+  --color-secondary-container: #A5E6EE;
+  --color-on-secondary-container: #00303B;
+
+  --color-tertiary: #794602;
+  --color-on-tertiary: #FFFFFF;
+  --color-tertiary-container: #FFDCBD;
+  --color-on-tertiary-container: #4A2800;
+
+  --color-success: #0F7A3A;
+  --color-on-success: #FFFFFF;
+  --color-success-container: #C5F4D5;
+  --color-on-success-container: #0A4D25;
+  --color-warning: #A84A00;
+  --color-on-warning: #FFFFFF;
+  --color-warning-container: #FFE09A;
+  --color-on-warning-container: #6B2E00;
+  --color-error: #C0202A;
+  --color-on-error: #FFFFFF;
+  --color-error-container: #FFD0CB;
+  --color-on-error-container: #86101A;
+
+  --color-background: #E4F8FA;
+  --color-on-background: #06262E;
+  --color-surface: #FFFFFF;
+  --color-surface-dim: #C3E4E8;
+  --color-surface-bright: #FFFFFF;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-container-low: #E4F6F8;
+  --color-surface-container: #D3EDF0;
+  --color-surface-container-high: #BFE3E8;
+  --color-surface-container-highest: #A3D1D8;
+  --color-on-surface: #06262E;
+  --color-surface-variant: #D3EDF0;
+  --color-on-surface-variant: #3A5A63;
+  --color-outline: #55747D;
+  --color-outline-variant: #B5DCE2;
+  --color-inverse-surface: #00303B;
+  --color-inverse-on-surface: #E6FAFC;
+  --color-inverse-primary: #4FD8EB;
+
+  --color-paper: #FFF3D6; /* נייר בגוון שמנת, כדי שיבלוט על לבן ועל טורקיז */
+  --color-on-paper: #06262E;
+  --color-shade: #6FA9B3;
+  --backdrop: rgb(0 48 59 / 0.6);
+  --browser-bar: #00303B;
+  --glow: 0 0 0 2px var(--color-primary-container), 0 16px 28px -14px rgb(0 48 59 / 0.45);
+
+  --scene-rim: #FFFFFF;
+  --scene-stage: #00566A;
+  --scene-fog: #4FD8EB;
+}
+/* התפריט והפס העליון: כחול-ירוק עמוק גם במצב הבהיר */
+:root[data-theme='light'] .ink-panel {
+  --color-surface: #00303B;
+  --color-surface-container: #0A4552;
+  --color-primary: #4FD8EB;
+  --color-on-primary: #00232C;
+  --color-primary-soft: #4FD8EB;
+  --color-on-primary-soft: #00232C;
+  --color-on-surface: #FFFFFF;
+  --color-on-surface-variant: #B4DBE2;
+  --color-outline: #8FC0C9;
+  --color-outline-variant: #14505E;
+}
+/* משטחי הטורקיז: הטקסט עליהם כהה יותר, כדי שיהיה קריא */
+:root[data-theme='light'] :is(.login-bg, .landing-hero, .hero-tile) {
+  --color-primary: #004B5A;
+  --color-on-primary-soft: #00303B;
+  --color-on-surface-variant: #123F49;
+  --color-surface-container: #DDF7FA;
+}
+:root[data-theme='light'] :is(.login-bg, .landing-hero) {
+  background: radial-gradient(70% 60% at 50% 60%, #B5F2FA, transparent 75%), #4FD8EB;
+}
+:root[data-theme='light'] .hero-tile {
+  background: radial-gradient(120% 120% at 100% 0%, #A5F0FA, transparent 60%), #4FD8EB;
+}
+:root[data-theme='light'] .landing-panel {
+  background: radial-gradient(90% 90% at 100% 0%, #4FD8EB, transparent 75%), #A9EAF3;
+}
+:root[data-theme='light'] .app-bg {
+  background:
+    radial-gradient(900px 520px at 100% -8%, #8FE6F2, transparent 70%),
+    radial-gradient(760px 560px at 0% 108%, #B0EDF5, transparent 70%);
+}
+:root[data-theme='light'] .card-media {
+  background: radial-gradient(70% 70% at 50% 35%, #FFFFFF, transparent 75%), linear-gradient(160deg, #8FE6F2, #C4F1F6);
+}
+:root[data-theme='light'] .landing-header { background: color-mix(in srgb, #FFFFFF 90%, transparent); }

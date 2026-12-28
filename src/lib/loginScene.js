@@ -1,6 +1,8 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { isEnglish } from './appearance.js'
+import { t } from './i18n.js'
 
 /*
  * הסצנה של מסך הכניסה: מקרר, מכונת כביסה וטלוויזיה על במה זוהרת,
@@ -8,29 +10,29 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
  * הכל זז עם העכבר (או עם האצבע בגרירה). הצבעים נקראים מהמשתנים של globals.css.
  */
 
-const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(`--color-${name}`).trim()
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(`--scene-${name}`).trim()
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 const easeOut = (t) => 1 - Math.pow(1 - Math.min(Math.max(t, 0), 1), 3)
 
 function palette() {
   return {
-    primary: new THREE.Color(css('primary')),
-    primaryDeep: new THREE.Color(css('primary-container')),
-    paper: new THREE.Color(css('on-surface')),
-    metal: new THREE.Color(css('on-surface-variant')),
-    dark: new THREE.Color(css('surface-container-high')),
-    darker: new THREE.Color(css('surface-container-lowest')),
-    success: new THREE.Color(css('success')),
-    warning: new THREE.Color(css('warning')),
+    primary: new THREE.Color(css('accent')),
+    primaryDeep: new THREE.Color(css('deep')),
+    paper: new THREE.Color(css('paper')),
+    metal: new THREE.Color(css('metal')),
+    dark: new THREE.Color(css('stage')),
+    darker: new THREE.Color(css('gloss')),
+    rim: new THREE.Color(css('rim')),
+    fog: new THREE.Color(css('fog')),
     raw: {
-      primary: css('primary'),
-      primaryDeep: css('primary-container'),
-      paper: css('on-surface'),
-      ink: css('surface-container-highest'),
-      muted: css('outline'),
+      primary: css('accent'),
+      primaryDeep: css('deep'),
+      paper: css('paper'),
+      ink: css('ink'),
+      muted: css('muted'),
       success: css('success'),
       warning: css('warning'),
-      onPrimary: css('on-primary'),
+      onPrimary: css('on-accent'),
     },
   }
 }
@@ -47,25 +49,29 @@ function documentTexture(kind, c) {
   g.fillRect(0, 0, w, h)
   g.fillStyle = kind.accent === 'success' ? c.success : kind.accent === 'warning' ? c.warning : c.primaryDeep
   g.fillRect(0, 0, w, 120)
-  g.direction = 'rtl'
-  g.textAlign = 'right'
+  // באנגלית המסמך מיושר לשמאל, והחותמת עוברת לצד השני
+  const english = isEnglish()
+  const edge = english ? 40 : w - 40
+  const stamp = english ? w - 100 : 100
+  g.direction = english ? 'ltr' : 'rtl'
+  g.textAlign = english ? 'left' : 'right'
   g.fillStyle = c.paper
   g.font = '700 56px Rubik, Heebo, sans-serif'
-  g.fillText(kind.title, w - 40, 82)
+  g.fillText(t(kind.title), edge, 82)
   g.fillStyle = c.ink
   g.font = '600 34px Heebo, sans-serif'
-  g.fillText(kind.line, w - 40, 190)
+  g.fillText(t(kind.line), edge, 190)
   g.fillStyle = c.muted
   for (let i = 0; i < 6; i++) {
     const len = [380, 300, 340, 260, 320, 220][i]
-    g.fillRect(w - 40 - len, 240 + i * 52, len, 14)
+    g.fillRect(english ? edge : edge - len, 240 + i * 52, len, 14)
   }
   g.fillStyle = c.ink
   g.font = '700 64px Rubik, Heebo, sans-serif'
-  g.fillText(kind.amount, w - 40, 610)
+  g.fillText(t(kind.amount), edge, 610)
   // חותמת עגולה
   g.beginPath()
-  g.arc(100, 580, 56, 0, Math.PI * 2)
+  g.arc(stamp, 580, 56, 0, Math.PI * 2)
   g.fillStyle = kind.accent === 'warning' ? c.warning : c.success
   g.fill()
   g.strokeStyle = c.paper
@@ -73,9 +79,9 @@ function documentTexture(kind, c) {
   g.lineCap = 'round'
   g.lineJoin = 'round'
   g.beginPath()
-  g.moveTo(72, 582)
-  g.lineTo(93, 603)
-  g.lineTo(130, 560)
+  g.moveTo(stamp - 28, 582)
+  g.lineTo(stamp - 7, 603)
+  g.lineTo(stamp + 30, 560)
   g.stroke()
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
@@ -99,8 +105,8 @@ function screenTexture(c) {
   g.font = '700 72px Rubik, sans-serif'
   g.fillText('DocuHome', 320, 200)
   g.font = '500 30px Heebo, sans-serif'
-  g.direction = 'rtl'
-  g.fillText('כל מסמכי הבית במקום אחד', 320, 250)
+  g.direction = isEnglish() ? 'ltr' : 'rtl'
+  g.fillText(t('כל מסמכי הבית במקום אחד'), 320, 250)
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
   return texture
@@ -180,14 +186,14 @@ function buildAppliances(p) {
   stage.position.y = -0.07
   const rim = new THREE.Mesh(
     new THREE.TorusGeometry(3.2, 0.025, 12, 160),
-    new THREE.MeshBasicMaterial({ color: p.primary, toneMapped: false }),
+    new THREE.MeshBasicMaterial({ color: p.rim, toneMapped: false }),
   )
   rim.rotation.x = Math.PI / 2
   rim.position.y = 0
   // טבעת פנימית דקה על הבמה
   const inner = new THREE.Mesh(
     new THREE.RingGeometry(2.2, 2.24, 128),
-    new THREE.MeshBasicMaterial({ color: p.primary, transparent: true, opacity: 0.35, toneMapped: false }),
+    new THREE.MeshBasicMaterial({ color: p.rim, transparent: true, opacity: 0.35, toneMapped: false }),
   )
   inner.rotation.x = -Math.PI / 2
   inner.position.y = 0.002
@@ -223,7 +229,7 @@ export function createLoginScene(canvas, { compact = false } = {}) {
   const pmrem = new THREE.PMREMGenerator(renderer)
   const envTexture = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
   scene.environment = envTexture
-  scene.fog = new THREE.Fog(p.darker, 9, 18)
+  scene.fog = new THREE.Fog(p.fog, 9, 18)
 
   const camera = new THREE.PerspectiveCamera(compact ? 42 : 36, 1, 0.1, 50)
   const lookAt = new THREE.Vector3(0, 0.8, 0)
@@ -253,7 +259,7 @@ export function createLoginScene(canvas, { compact = false } = {}) {
     pos.set([Math.cos(a) * r, Math.random() * 4, Math.sin(a) * r], i * 3)
   }
   sparkGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
-  const sparks = new THREE.Points(sparkGeo, new THREE.PointsMaterial({ color: p.primary, size: 0.035, transparent: true, opacity: 0.7, depthWrite: false }))
+  const sparks = new THREE.Points(sparkGeo, new THREE.PointsMaterial({ color: p.rim, size: 0.035, transparent: true, opacity: 0.7, depthWrite: false }))
   world.add(sparks)
 
   // עכבר וגרירה
@@ -301,9 +307,9 @@ export function createLoginScene(canvas, { compact = false } = {}) {
   let visible = true
 
   const render = () => {
-    const t = still ? 6 : clock.getElapsedTime()
+    const time = still ? 6 : clock.getElapsedTime()
     // הסצנה נכנסת: המצלמה מתקרבת והמסמכים עפים למקום
-    const intro = easeOut(t / 1.8)
+    const intro = easeOut(time / 1.8)
     camera.position.y = 2.6 + (1 - intro) * 2.2
     camera.lookAt(lookAt)
 
@@ -313,25 +319,25 @@ export function createLoginScene(canvas, { compact = false } = {}) {
     }
     view.yaw += (pointer.x * 0.35 - view.yaw) * 0.05
     view.pitch += (pointer.y * 0.08 - view.pitch) * 0.05
-    world.rotation.y = view.yaw + view.drag + t * 0.05 + (1 - intro) * -0.9
+    world.rotation.y = view.yaw + view.drag + time * 0.05 + (1 - intro) * -0.9
     world.rotation.x = view.pitch
 
     appliances.floaters.forEach((obj, i) => {
-      obj.position.y = (i === 2 ? 1.1 : 0) + Math.sin(t * 0.9 + i * 2) * 0.04
+      obj.position.y = (i === 2 ? 1.1 : 0) + Math.sin(time * 0.9 + i * 2) * 0.04
     })
     documents.docs.forEach((doc) => {
       const d = doc.userData
-      const k = easeOut((t - d.delay) / 1.4)
-      const a = d.angle + t * d.speed
+      const k = easeOut((time - d.delay) / 1.4)
+      const a = d.angle + time * d.speed
       const r = d.radius + (1 - k) * 6
-      doc.position.set(Math.cos(a) * r, d.height + Math.sin(t * 1.1 + d.phase) * 0.12 + (1 - k) * 3, Math.sin(a) * r)
+      doc.position.set(Math.cos(a) * r, d.height + Math.sin(time * 1.1 + d.phase) * 0.12 + (1 - k) * 3, Math.sin(a) * r)
       // הצד המודפס פונה החוצה, כך שהמסמכים שלפני הבמה נראים מקדימה
       doc.lookAt(doc.position.x * 2, doc.position.y, doc.position.z * 2)
-      doc.rotateX(Math.sin(t * 0.6 + d.phase) * 0.12)
-      doc.rotateZ(Math.sin(t * 0.5 + d.phase) * 0.08)
+      doc.rotateX(Math.sin(time * 0.6 + d.phase) * 0.12)
+      doc.rotateZ(Math.sin(time * 0.5 + d.phase) * 0.08)
       doc.scale.setScalar(0.4 + k * 0.6)
     })
-    sparks.rotation.y = t * 0.02
+    sparks.rotation.y = time * 0.02
 
     renderer.render(scene, camera)
     if (!still && visible) frame = requestAnimationFrame(render)
