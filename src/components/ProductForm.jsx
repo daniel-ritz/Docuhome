@@ -1,6 +1,7 @@
 import { addYears } from '../lib/dates.js'
 import Button, { buttonClass } from './Button.jsx'
 import Card, { IconBadge } from './Card.jsx'
+import DateUpdateDialog from './DateUpdateDialog.jsx'
 import { CategorySelect, inputClass, Label, TextField } from './Field.jsx'
 import FileList from './FileList.jsx'
 import FilePicker from './FilePicker.jsx'
@@ -34,7 +35,7 @@ function AddMore({ busy, onFiles }) {
 
 // טופס מוצר מלא. adding: במסך ההוספה, שבו הקבלה מוצגת בכרטיס נפרד (ReceiptCard).
 export default function ProductForm({ form, cancelTo, adding = false, receipt, className = 'max-w-4xl' }) {
-  const { draft, scan, nameMissing, busy, saving, setField, setValue, addFiles, removeFile, save } = form
+  const { draft, scan, nameMissing, busy, saving, setField, setValue, addFiles, removeFile, save, dateUpdates, acceptDate, skipDate } = form
   const field = (name) => ({
     name,
     value: draft[name],
@@ -153,6 +154,7 @@ export default function ProductForm({ form, cancelTo, adding = false, receipt, c
           </Button>
         </div>
       </form>
+      <DateUpdateDialog updates={dateUpdates} onAccept={acceptDate} onSkip={skipDate} />
     </Card>
   )
 }

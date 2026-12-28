@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useData } from '../context/DataContext.jsx'
 import { useToast } from '../context/ToastContext.jsx'
 import { draftToProduct, isImage } from '../lib/products.js'
-import { applyScan, scanDocuments, scanErrorText } from '../lib/scan.js'
+import { applyScan, scanDocuments, scanErrorText, setEndDate } from '../lib/scan.js'
 import { useUploads } from './useUploads.js'
 import { t } from '../lib/i18n.js'
 
@@ -17,6 +17,7 @@ export function useProductForm(initialDraft) {
   const toast = useToast()
   const [draft, setDraft] = useState(initialDraft)
   const [scan, setScan] = useState(null) // { state: 'busy' | 'error' | 'done', title, message }
+  const [dateUpdates, setDateUpdates] = useState([])
   const [busyCount, setBusyCount] = useState(0)
   const [saving, setSaving] = useState(false)
   const [nameMissing, setNameMissing] = useState(false)
@@ -47,11 +48,12 @@ export function useProductForm(initialDraft) {
     setScan({ state: 'busy' })
     try {
       const result = await scanDocuments(blobs, main === 'again' ? {} : known(latest.current))
-      const { filled, summary, kindName } = updateDraft((d) => {
+      const { filled, summary, kindName, dateUpdates: later } = updateDraft((d) => {
         const applied = applyScan(result, d, paths, overwrite)
         if (main) Object.assign(d, { scanned: true, filled: applied.filled })
         return applied
       })
+      setDateUpdates(later)
       const count = filled ? t('מילאתי {filled} שדות. בדקו לפני השמירה.', { filled }) : t('לא מצאתי פרטים חדשים למלא.')
       setScan({
         state: 'done',
@@ -61,6 +63,12 @@ export function useProductForm(initialDraft) {
     } catch (e) {
       setScan({ state: 'error', message: scanErrorText(e, t('הסריקה נכשלה. אפשר למלא את הפרטים ידנית.')) })
     }
+  }
+
+  const skipDate = () => setDateUpdates((list) => list.slice(1))
+  const acceptDate = (key, value) => {
+    skipDate()
+    updateDraft((d) => setEndDate(d, key, value))
   }
 
   const withBusy = async (work) => {
@@ -136,8 +144,8 @@ export function useProductForm(initialDraft) {
   }
 
   return {
-    draft, scan, nameMissing, busy: busyCount > 0, saving,
-    setField, setValue, addFiles, scanAgain, removeFile, save,
+    draft, scan, dateUpdates, nameMissing, busy: busyCount > 0, saving,
+    setField, setValue, addFiles, scanAgain, removeFile, save, acceptDate, skipDate,
   }
 }
 

@@ -76,4 +76,6 @@ export const draftToProduct = (draft, existing) => ({
   files: draft.files,
   contacts: draft.contacts || [],
   repairs: draft.repairs || [],
+  // מספר החודשים שייך לתאריך הקודם, ולכן לא נשמר אחרי שינוי שלו
+  ...(existing && existing.warEnd !== draft.warEnd && { warMonths: undefined }),
 })

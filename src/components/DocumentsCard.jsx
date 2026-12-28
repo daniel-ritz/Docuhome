@@ -5,6 +5,7 @@ import { useProductUpload } from '../hooks/useProductUpload.js'
 import { removeFiles } from '../lib/storage.js'
 import { documentTitle } from '../lib/products.js'
 import Card from './Card.jsx'
+import DateUpdateDialog from './DateUpdateDialog.jsx'
 import DocumentDialog, { fileIcon, fileNote } from './DocumentDialog.jsx'
 import FilePicker from './FilePicker.jsx'
 import Icon from './Icon.jsx'
@@ -14,7 +15,7 @@ import { t } from '../lib/i18n.js'
 export default function DocumentsCard({ product }) {
   const { updateItem } = useData()
   const toast = useToast()
-  const { scan, busy, addDocuments } = useProductUpload(product.id)
+  const { scan, busy, addDocuments, dateUpdates, acceptDate, skipDate } = useProductUpload(product.id)
   const [opened, setOpened] = useState(null)
   const files = product.files || []
 
@@ -73,6 +74,7 @@ export default function DocumentsCard({ product }) {
           </div>
         ))}
       </div>
+      <DateUpdateDialog updates={dateUpdates} onAccept={acceptDate} onSkip={skipDate} />
       {opened && <DocumentDialog file={opened} onClose={() => setOpened(null)} onRemove={remove} />}
     </Card>
   )
