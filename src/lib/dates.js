@@ -35,9 +35,22 @@ export const addMonths = (value, months) => {
   return d ? toIsoDate(new Date(d.getFullYear(), d.getMonth() + months, d.getDate())) : ''
 }
 
+const count = (n, two, many) => (n === 2 ? two : `${n} ${many}`)
+
+// פרק זמן במילים: "14 ימים", "חודשיים", "3 שנים וחצי"
+export const formatSpan = (days) => {
+  if (days === 1) return 'יום אחד'
+  if (days <= 60) return count(days, 'יומיים', 'ימים')
+  const months = Math.round(days / 30.44)
+  if (months < 24) return months === 12 ? 'שנה' : count(months, 'חודשיים', 'חודשים')
+  const halves = Math.round((days / 365.25) * 2)
+  return count(Math.floor(halves / 2), 'שנתיים', 'שנים') + (halves % 2 ? ' וחצי' : '')
+}
+
 export const relativeDays = (n) => {
   if (n === 0) return 'היום'
-  const days = Math.abs(n)
-  const text = days > 60 ? `${Math.round(days / 30)} חודשים` : `${days} ימים`
+  if (n === 1) return 'מחר'
+  if (n === -1) return 'אתמול'
+  const text = formatSpan(Math.abs(n))
   return n < 0 ? `לפני ${text}` : `בעוד ${text}`
 }

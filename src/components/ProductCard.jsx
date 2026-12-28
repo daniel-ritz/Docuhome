@@ -18,15 +18,18 @@ export default function ProductCard({ product, index = 0 }) {
       to={`/product/${product.id}`}
       state={{ dashboardSearch: search }}
       style={{ animationDelay: `${Math.min(index, 8) * 60}ms` }}
-      className="lift enter-up group flex h-full min-w-0 flex-col overflow-hidden rounded-lg border border-outline-variant bg-surface"
+      className="lift enter-up group flex h-full min-w-0 overflow-hidden rounded-lg border border-outline-variant bg-surface md:flex-col"
     >
-      <div className="relative aspect-[16/9] overflow-hidden bg-surface-container-low md:aspect-[4/3]">
+      <div className="relative w-28 shrink-0 overflow-hidden bg-surface-container-low md:aspect-[4/3] md:w-auto">
         <ProductMedia product={product} />
-        <StatusBadge endDate={product.warEnd} className="absolute right-3 top-3" />
+        <StatusBadge endDate={product.warEnd} className="absolute right-3 top-3 !hidden md:!inline-flex" />
       </div>
-      <div className="flex flex-1 flex-col justify-between gap-3 p-5">
+      <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 p-md md:p-5">
         <div className="flex flex-col gap-xs">
-          <span className="text-label-md text-primary">{category.name}</span>
+          <div className="flex items-center justify-between gap-sm">
+            <span className="text-label-md text-primary">{category.name}</span>
+            <StatusBadge endDate={product.warEnd} className="md:!hidden" />
+          </div>
           <h2 className="break-words text-title-md text-on-surface transition-colors duration-state group-hover:text-primary">
             {product.name}
           </h2>
@@ -40,7 +43,7 @@ export default function ProductCard({ product, index = 0 }) {
             )}
           </p>
         </div>
-        <div className="flex items-center justify-between border-t border-outline-variant pt-3">
+        <div className="flex items-center justify-between gap-sm border-t border-outline-variant pt-3">
           <span className={`text-label-md tabular-nums ${DATE_COLOR[status.key] || 'text-on-surface-variant'}`}>
             {product.warEnd
               ? `${status.key === 'expired' ? 'פג תוקף ב-' : 'אחריות עד '}${formatDate(product.warEnd)}`
