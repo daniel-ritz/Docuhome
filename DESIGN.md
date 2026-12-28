@@ -12,7 +12,7 @@
 ## לוגו
 דף עם פינה מקופלת שהוא גם בית, ולידו השם DocuHome (נבחר ב-28/12/2026). הסמל תמיד משמאל לשם.
 - באתר: `src/components/Logo.jsx`. הצבעים שלו הם `primary`, `primary-container` ו-`on-surface`.
-- לשונית הדפדפן: `public/favicon.svg`. אייקון האפליקציה במסך הבית: `public/apple-touch-icon.png` (אייפון), `public/icons/` ו-`public/site.webmanifest` (אנדרואיד ומחשב).
+- לשונית הדפדפן: `public/favicon.svg` ו-`public/favicon.ico`. אייקון האפליקציה במסך הבית: `public/apple-touch-icon.png` (אייפון), `public/icons/` ו-`public/site.webmanifest` (אנדרואיד ומחשב).
 
 ## צבעים
 | משתנה | ערך | איפה משתמשים |
