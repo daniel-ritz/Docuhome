@@ -97,13 +97,13 @@ export default function DashboardStats({ stats, status, onStatus }) {
         </div>
       )}
 
-      <Link to="/scan" className={`${tile} group`}>
+      <Link to="/documents" className={`${tile} group`}>
         <span className="flex items-center justify-between text-label-lg text-on-surface-variant">
           מסמכים שמורים
           <Icon name="folder_open" size={20} className="text-primary" />
         </span>
         <span className="font-heading text-headline-md tabular-nums text-on-surface sm:text-headline-lg">{docs}</span>
-        <span className="text-body-md text-on-surface-variant group-hover:text-primary">סריקת מסמך נוסף</span>
+        <span className="text-body-md text-on-surface-variant group-hover:text-primary">לכל המסמכים</span>
       </Link>
     </section>
   )

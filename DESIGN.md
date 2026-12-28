@@ -85,6 +85,7 @@
 | הוספת מוצר | `/add` | `3-add-product.html` |
 | סריקת קבלה | `/scan` | `4-scan-receipt.html` |
 | פרטי מוצר | `/product/:id` | `5-product-details.html` |
+| מסמכים שמורים | `/documents` | אין (עוצב בקוד) |
 | תזכורות | `/reminders` | `6-reminders.html` |
 | הגדרות | `/settings` | `7-settings.html` |
 

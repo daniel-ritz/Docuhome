@@ -8,6 +8,7 @@ import { FaceSetupProvider } from './context/FaceSetupContext.jsx'
 import { ToastProvider } from './context/ToastContext.jsx'
 import AddProductPage from './pages/AddProductPage.jsx'
 import DashboardPage from './pages/DashboardPage.jsx'
+import DocumentsPage from './pages/DocumentsPage.jsx'
 import EditProductPage from './pages/EditProductPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import PhoneCapturePage from './pages/PhoneCapturePage.jsx'
@@ -59,6 +60,7 @@ export default function App() {
                 <Route path="/scan" element={<ScanPage />} />
                 <Route path="/product/:id" element={<ProductPage />} />
                 <Route path="/product/:id/edit" element={<EditProductPage />} />
+                <Route path="/documents" element={<DocumentsPage />} />
                 <Route path="/reminders" element={<RemindersPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
               </Route>

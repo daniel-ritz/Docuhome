@@ -14,7 +14,7 @@ const LINKS = [
 export function useNavigation() {
   const { pathname } = useLocation()
   const { items, soonDays } = useData()
-  const active = pathname.startsWith('/product/') ? '/' : pathname
+  const active = pathname.startsWith('/product/') || pathname === '/documents' ? '/' : pathname
   const alerts = countAlerts(items, soonDays)
   return LINKS.map((link) => ({ ...link, active: link.to === active, count: link.to === '/reminders' ? alerts : 0 }))
 }
