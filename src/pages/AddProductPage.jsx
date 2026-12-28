@@ -1,27 +1,20 @@
-import { useLocation } from 'react-router-dom'
-import Button from '../components/Button.jsx'
 import PageHeader from '../components/PageHeader.jsx'
 import ProductForm from '../components/ProductForm.jsx'
-import { useProductForm } from '../hooks/useProductForm.js'
+import ReceiptCard from '../components/ReceiptCard.jsx'
+import { mainFile, useProductForm } from '../hooks/useProductForm.js'
 import { emptyProduct } from '../lib/products.js'
 
+// מסך אחד להוספה: אפשר לסרוק קבלה, להקליד לבד, או גם וגם
 export default function AddProductPage() {
-  // ממסך הסריקה אפשר להגיע לכאן עם פרטים שכבר מולאו
-  const { state } = useLocation()
-  const form = useProductForm(() => state?.draft || emptyProduct())
+  const form = useProductForm(emptyProduct)
+  const receipt = mainFile(form.draft)
   return (
     <>
-      <PageHeader
-        className="max-w-4xl"
-        title="הוספת מוצר חדש"
-        subtitle="הזינו את פרטי המוצר והעלו את הקבלה כדי לשמור את האחריות במקום בטוח."
-        actions={
-          <Button variant="secondary" to="/scan" icon="document_scanner" iconClass="text-primary">
-            מילוי אוטומטי מסריקת קבלה
-          </Button>
-        }
-      />
-      <ProductForm form={form} cancelTo="/" />
+      <PageHeader title="הוספת מוצר" subtitle="סרקו קבלה והפרטים יתמלאו לבד, או פשוט הקלידו אותם." />
+      <div className="grid grid-cols-1 items-start gap-lg lg:grid-cols-12">
+        <ReceiptCard form={form} receipt={receipt} />
+        <ProductForm adding form={form} receipt={receipt} cancelTo="/" className="min-w-0 lg:col-span-7" />
+      </div>
     </>
   )
 }

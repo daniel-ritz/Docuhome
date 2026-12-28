@@ -58,8 +58,8 @@ export default function DocumentsPage() {
         title="מסמכים שמורים"
         subtitle="כל הקבלות, תעודות האחריות והפוליסות, מכל המוצרים."
         actions={
-          <Button to="/scan" icon="document_scanner">
-            סריקת קבלה
+          <Button to="/add" icon="add">
+            הוספת מוצר
           </Button>
         }
       />
@@ -81,7 +81,7 @@ export default function DocumentsPage() {
         </section>
       ) : (
         <Card className="p-xl text-center text-on-surface-variant">
-          {documents.length ? 'לא נמצאו מסמכים שמתאימים לחיפוש.' : 'עוד אין מסמכים. סרקו קבלה והיא תישמר כאן.'}
+          {documents.length ? 'לא נמצאו מסמכים שמתאימים לחיפוש.' : 'עוד אין מסמכים. הוסיפו מוצר עם קבלה והיא תישמר כאן.'}
         </Card>
       )}
       {opened && <DocumentDialog {...opened} onClose={() => setOpened(null)} />}

@@ -57,14 +57,9 @@ function EmptyState() {
           </li>
         ))}
       </ol>
-      <div className="flex flex-wrap justify-center gap-3">
-        <Button to="/scan" icon="document_scanner">
-          סריקת קבלה
-        </Button>
-        <Button to="/add" variant="secondary">
-          הוספה ידנית
-        </Button>
-      </div>
+      <Button to="/add" icon="add">
+        הוספת מוצר
+      </Button>
     </Card>
   )
 }
@@ -114,14 +109,9 @@ export default function DashboardPage() {
         subtitle={subtitle}
         actions={
           items.length > 0 && (
-            <>
-              <Button to="/scan" variant="secondary" icon="document_scanner" iconClass="text-primary">
-                סריקת קבלה
-              </Button>
-              <Button to="/add" icon="add">
-                הוספת מוצר
-              </Button>
-            </>
+            <Button to="/add" icon="add">
+              הוספת מוצר
+            </Button>
           )
         }
       />

@@ -71,11 +71,12 @@ export function useProductForm(initialDraft) {
     }
   }
 
-  // main: הקבלה הראשית במסך הסריקה. היא מחליפה את הקודמת וממלאת את כל השדות.
+  // main: הקבלה הראשית במסך ההוספה. היא מחליפה את הקודמת. מה שהוקלד ביד נשאר, ורק פרטים מסריקה קודמת מוחלפים.
   const addFiles = (files, { main = false } = {}) =>
     withBusy(async () => {
       const uploaded = await uploadFiles(files)
       if (!uploaded.length) return
+      const overwrite = main && Boolean(latest.current.scanned)
       updateDraft((d) => {
         const entries = uploaded.map((u) => u.entry)
         if (!main) return void d.files.push(...entries)
@@ -85,7 +86,7 @@ export function useProductForm(initialDraft) {
       })
       const readable = uploaded.filter((u) => u.scanBlob)
       if (!readable.length) return setScan(null)
-      await runScan(readable.map((u) => u.scanBlob), uploaded.map((u) => u.entry.path), { overwrite: main, main })
+      await runScan(readable.map((u) => u.scanBlob), uploaded.map((u) => u.entry.path), { overwrite, main })
     })
 
   const scanAgain = () => {
@@ -102,10 +103,13 @@ export function useProductForm(initialDraft) {
     })
   }
 
-  const removeFile = (path) =>
+  const removeFile = (path) => {
+    if (mainFile(latest.current)?.path === path) setScan(null)
     updateDraft((d) => {
+      if (mainFile(d)?.path === path) d.scanned = false
       d.files = d.files.filter((f) => f.path !== path)
     })
+  }
 
   const save = async (e) => {
     e.preventDefault()

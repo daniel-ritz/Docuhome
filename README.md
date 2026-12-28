@@ -12,10 +12,10 @@
 | דף נחיתה | `/` למבקר חדש, `/welcome` תמיד | `src/pages/LandingPage.jsx` |
 | כניסה והרשמה | `/login` | `src/pages/LoginPage.jsx` |
 | לוח בקרה | `/` | `src/pages/DashboardPage.jsx` |
-| הוספת מוצר | `/add` | `src/pages/AddProductPage.jsx` |
-| סריקת קבלה | `/scan` | `src/pages/ScanPage.jsx` |
+| הוספת מוצר וסריקת קבלה | `/add` | `src/pages/AddProductPage.jsx` |
 | פרטי מוצר | `/product/:id` | `src/pages/ProductPage.jsx` |
 | עריכת מוצר | `/product/:id/edit` | `src/pages/EditProductPage.jsx` |
+| מסמכים שמורים | `/documents` | `src/pages/DocumentsPage.jsx` |
 | תזכורות | `/reminders` | `src/pages/RemindersPage.jsx` |
 | הגדרות | `/settings` | `src/pages/SettingsPage.jsx` |
 | אישור כניסה מהטלפון | `/phone-login` | `src/pages/PhoneLoginPage.jsx` |

@@ -5,7 +5,6 @@ import { countAlerts } from '../lib/products.js'
 const LINKS = [
   { to: '/', icon: 'grid_view', text: 'לוח בקרה', short: 'בית' },
   { to: '/add', icon: 'add_circle', text: 'הוספת מוצר', short: 'הוספה' },
-  { to: '/scan', icon: 'document_scanner', text: 'סריקת קבלה', short: 'סריקה' },
   { to: '/reminders', icon: 'notifications', text: 'תזכורות', short: 'תזכורות' },
   { to: '/settings', icon: 'settings', text: 'הגדרות', short: 'הגדרות' },
 ]

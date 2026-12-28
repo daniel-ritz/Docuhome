@@ -57,8 +57,8 @@ export default function RemindersPage() {
           {!reminders.length && (
             <Card as="div" className="flex flex-col items-center gap-md p-xl text-center text-on-surface-variant">
               <p>אין עדיין תאריכי אחריות או ביטוח. הוסיפו מוצר עם תאריך סיום אחריות.</p>
-              <Button to="/scan" icon="document_scanner">
-                סריקת קבלה
+              <Button to="/add" icon="add">
+                הוספת מוצר
               </Button>
             </Card>
           )}
