@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import { authErrorText, passkeyErrorText, passkeysSupported } from '../lib/authErrors.js'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -31,7 +32,9 @@ export default function LoginCard({ emailRef }) {
   const { user, loginMethod } = useAuth()
   const { loadError, clearLoadError } = useData()
   const isDesktop = useIsDesktop()
-  const [mode, setMode] = useState('login')
+  const location = useLocation()
+  // מי שהגיע מכפתור ההרשמה בדף הנחיתה רואה ישר את טופס ההרשמה
+  const [mode, setMode] = useState(location.state?.signup ? 'signup' : 'login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [fullName, setFullName] = useState('')
